@@ -73,6 +73,19 @@ trait OpenSprinklerLocalLib
     public static $WEATHER_STATUS_ADJUSTMENT_OPTION_MISSING = 51;
     public static $WEATHER_STATUS_UNEXPECTED_ERROR = 99;
 
+    public static $WEATHER_REASON_OK = 0;				// last update successful
+    public static $WEATHER_REASON_PENDING = 1;			// no update attempted yet / in progress
+    public static $WEATHER_REASON_NETWORK_DOWN = 2;		// no network connection
+    public static $WEATHER_REASON_LOW_MEMORY = 3;		// free heap too low to start request
+    public static $WEATHER_REASON_NO_URL = 4;			// weather server URL not configured
+    public static $WEATHER_REASON_CONNECT_FAILED = 5;	// could not connect to weather server
+    public static $WEATHER_REASON_TIMEOUT = 6;			// request timed out
+    public static $WEATHER_REASON_EMPTY_RESPONSE = 7;	// server returned an empty response
+    public static $WEATHER_REASON_NO_RESPONSE = 8;		// no/invalid data received from server
+    public static $WEATHER_REASON_SERVER_ERROR = 9;		// weather server returned an error code (errCode>0)
+    public static $WEATHER_REASON_STALE = 10;			// cached weather data is stale
+    public static $WEATHER_REASON_DNS_FAILED = 11;		// weather server hostname could not be resolved
+
     public static $REBOOT_CAUSE_NONE = 0;
     public static $REBOOT_CAUSE_RESET = 1;
     public static $REBOOT_CAUSE_BUTTON = 2;
@@ -142,12 +155,6 @@ trait OpenSprinklerLocalLib
         }
 
         $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('no'), 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('yes'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.YesNo', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
             ['Wert' => false, 'Name' => '-', 'Farbe' => -1],
             ['Wert' => true, 'Name' => $this->Translate('triggered'), 'Farbe' => -1],
         ];
@@ -210,34 +217,10 @@ trait OpenSprinklerLocalLib
 
         $this->CreateVarProfile('OpenSprinkler.KB', VARIABLETYPE_FLOAT, ' KB', 0, 0, 0, 1, '', [], $reInstall);
 
-        $associations = [
-            ['Wert' => self::$WEATHER_STATUS_OK, 'Name' => $this->Translate('Ok'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_REQUEST_NOT_RECEIVED, 'Name' => $this->Translate('Request not received'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_CANNOT_CONNECT, 'Name' => $this->Translate('Cannot connect to weather server'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_REQUEST_TIMEOUT, 'Name' => $this->Translate('Request time out'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_EMPTY, 'Name' => $this->Translate('Received empty return'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_BAD_DATA, 'Name' => $this->Translate('Problem with the weather information'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_INSUFFICIENT_DATA, 'Name' => $this->Translate('No 24 hour period available'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_MISSING_FIELD, 'Name' => $this->Translate('Missing field in weather data'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_API_ERROR, 'Name' => $this->Translate('API error'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_LOCATION_ERROR, 'Name' => $this->Translate('Location not resolved'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_LOCATION_SERVICE_API_ERROR, 'Name' => $this->Translate('Error resolvind location'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_NO_LOCATION_FOUND, 'Name' => $this->Translate('Location not found'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_INVALID_LOCATON_FORMAT, 'Name' => $this->Translate('Location format error'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_PWS_ERROR, 'Name' => $this->Translate('PWS error'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_INVALID_PWS_ID, 'Name' => $this->Translate('Invalid PWS ID'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_INVALID_PWS_API_KEY, 'Name' => $this->Translate('Invalid PWS API key'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_PWS_AUTH_ERROR, 'Name' => $this->Translate('PWS authentification error'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_PWS_NOT_SUPPORTED, 'Name' => $this->Translate('PWS data missing'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_PWS_NOT_PROVIDED, 'Name' => $this->Translate('PWS mot provided'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_ADJUSTMENT_METHOD_ERROR, 'Name' => $this->Translate('Error in adjustment or watering restrictions'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_ADJUSTMENT_METHOD_UNSUPPORTED, 'Name' => $this->Translate('Adjustment incompatible to weather service'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_ADJUSTMENT_METHOD_INVALID, 'Name' => $this->Translate('Invalid adjustment method'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_ADJUSTMENT_OPTION_ERROR, 'Name' => $this->Translate('Error in adjustment options'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_ADJUSTMENT_OPTION_MALFORMED, 'Name' => $this->Translate('Malformed adjustment option'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_ADJUSTMENT_OPTION_MISSING, 'Name' => $this->Translate('Adjustment option missing'), 'Farbe' => -1],
-            ['Wert' => self::$WEATHER_STATUS_UNEXPECTED_ERROR, 'Name' => $this->Translate('Unexpected error'), 'Farbe' => -1],
-        ];
+        $associations = [];
+        foreach ($this->WeatherStatusMapping() as $value => $name) {
+            $associations[] = ['Wert' => $value, 'Name' => $this->Translate($name), 'Farbe' => -1];
+        }
         $this->CreateVarProfile('OpenSprinkler.WeatherQueryStatus', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
 
         $associations = [
@@ -491,5 +474,77 @@ trait OpenSprinklerLocalLib
             ];
         }
         return $opts;
+    }
+
+    private function WeatherReasonMapping()
+    {
+        return [
+            self::$WEATHER_REASON_OK             => 'last update successful',
+            self::$WEATHER_REASON_PENDING        => 'no update yet',
+            self::$WEATHER_REASON_NETWORK_DOWN   => 'no network connection',
+            self::$WEATHER_REASON_LOW_MEMORY     => 'free heap too low',
+            self::$WEATHER_REASON_NO_URL         => 'weather server not configured',
+            self::$WEATHER_REASON_CONNECT_FAILED => 'could not connect',
+            self::$WEATHER_REASON_TIMEOUT        => 'request timed out',
+            self::$WEATHER_REASON_EMPTY_RESPONSE => 'empty response',
+            self::$WEATHER_REASON_NO_RESPONSE    => 'no/invalid data',
+            self::$WEATHER_REASON_SERVER_ERROR   => 'got error code',
+            self::$WEATHER_REASON_STALE          => 'cached data is stale',
+            self::$WEATHER_REASON_DNS_FAILED     => 'hostname could not be resolved',
+        ];
+    }
+
+    private function WeatherReason2String($weatherReason)
+    {
+        $weatherReasonMap = $this->WeatherReasonMapping();
+        if (isset($weatherReasonMap[$weatherReason])) {
+            $s = $this->Translate($weatherReasonMap[$weatherReason]);
+        } else {
+            $s = $this->Translate('Unknown weather reason') . ' ' . $weatherReason;
+        }
+        return $s;
+    }
+
+    private function WeatherStatusMapping()
+    {
+        return [
+            self::$WEATHER_STATUS_OK                            => 'Ok',
+            self::$WEATHER_STATUS_REQUEST_NOT_RECEIVED          => 'Request not received',
+            self::$WEATHER_STATUS_CANNOT_CONNECT                => 'Cannot connect to weather server',
+            self::$WEATHER_STATUS_REQUEST_TIMEOUT               => 'Request timed out',
+            self::$WEATHER_STATUS_EMPTY                         => 'Received empty return',
+            self::$WEATHER_STATUS_BAD_DATA                      => 'Problem with the weather information',
+            self::$WEATHER_STATUS_INSUFFICIENT_DATA             => 'No 24 hour period available',
+            self::$WEATHER_STATUS_MISSING_FIELD                 => 'Missing field in weather data',
+            self::$WEATHER_STATUS_API_ERROR                     => 'API error',
+            self::$WEATHER_STATUS_LOCATION_ERROR                => 'Location not resolved',
+            self::$WEATHER_STATUS_LOCATION_SERVICE_API_ERROR    => 'Error resolving location',
+            self::$WEATHER_STATUS_NO_LOCATION_FOUND             => 'Location not found',
+            self::$WEATHER_STATUS_INVALID_LOCATON_FORMAT        => 'Location format error',
+            self::$WEATHER_STATUS_PWS_ERROR                     => 'PWS error',
+            self::$WEATHER_STATUS_INVALID_PWS_ID                => 'Invalid PWS ID',
+            self::$WEATHER_STATUS_INVALID_PWS_API_KEY           => 'Invalid PWS API key',
+            self::$WEATHER_STATUS_PWS_AUTH_ERROR                => 'PWS authentication error',
+            self::$WEATHER_STATUS_PWS_NOT_SUPPORTED             => 'PWS data missing',
+            self::$WEATHER_STATUS_PWS_NOT_PROVIDED              => 'PWS not provided',
+            self::$WEATHER_STATUS_ADJUSTMENT_METHOD_ERROR       => 'Error in adjustment or watering restrictions',
+            self::$WEATHER_STATUS_ADJUSTMENT_METHOD_UNSUPPORTED => 'Adjustment incompatible with weather service',
+            self::$WEATHER_STATUS_ADJUSTMENT_METHOD_INVALID     => 'Invalid adjustment method',
+            self::$WEATHER_STATUS_ADJUSTMENT_OPTION_ERROR       => 'Error in adjustment options',
+            self::$WEATHER_STATUS_ADJUSTMENT_OPTION_MALFORMED   => 'Malformed adjustment option',
+            self::$WEATHER_STATUS_ADJUSTMENT_OPTION_MISSING     => 'Adjustment option missing',
+            self::$WEATHER_STATUS_UNEXPECTED_ERROR              => 'Unexpected error',
+        ];
+    }
+
+    private function WeatherStatus2String($weatherStatus)
+    {
+        $weatherStatusMap = $this->WeatherStatusMapping();
+        if (isset($weatherStatusMap[$weatherStatus])) {
+            $s = $this->Translate($weatherStatusMap[$weatherStatus]);
+        } else {
+            $s = $this->Translate('Unknown weather status') . ' ' . $weatherStatus;
+        }
+        return $s;
     }
 }

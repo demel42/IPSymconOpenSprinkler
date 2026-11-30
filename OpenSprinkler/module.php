@@ -154,9 +154,12 @@ class OpenSprinkler extends IPSModule
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetQueryInterval();
-            $this->SetSendInterval();
-            $this->SetBackupInterval();
+            $module_disable = $this->ReadPropertyBoolean('module_disable');
+            if ($module_disable == false) {
+                $this->SetQueryInterval();
+                $this->SetSendInterval();
+                $this->SetBackupInterval();
+            }
         }
 
         if (IPS_GetKernelRunlevel() == KR_READY && $message == VM_UPDATE && $data[1] == true /* changed */) {
@@ -255,7 +258,7 @@ class OpenSprinkler extends IPSModule
         $vpos = 1;
         $u = $this->Use4Ident('ControllerEnabled');
         $e = $this->Enable4Ident('ControllerEnabled');
-        $this->MaintainVariable('ControllerEnabled', $this->Translate('Controller is enabled'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('ControllerEnabled', $this->Translate('Controller is enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('ControllerEnabled', $e);
         }
@@ -434,28 +437,28 @@ class OpenSprinkler extends IPSModule
 
         $u = $this->Use4Ident('StationDisabled');
         $e = $this->Enable4Ident('StationDisabled');
-        $this->MaintainVariable('StationDisabled', $this->Translate('Station is disabled'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('StationDisabled', $this->Translate('Station is disabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('StationDisabled', $e);
         }
 
         $u = $this->Use4Ident('StationIgnoreRain');
         $e = $this->Enable4Ident('StationIgnoreRain');
-        $this->MaintainVariable('StationIgnoreRain', $this->Translate('Station ignores rain delay'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('StationIgnoreRain', $this->Translate('Station ignores rain delay'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('StationIgnoreRain', $e);
         }
 
         $u = $this->Use4Ident('StationIgnoreSensor1');
         $e = $this->Enable4Ident('StationIgnoreSensor1');
-        $this->MaintainVariable('StationIgnoreSensor1', $this->Translate('Station ignores sensor 1'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('StationIgnoreSensor1', $this->Translate('Station ignores sensor 1'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('StationIgnoreSensor1', $e);
         }
 
         $u = $this->Use4Ident('StationIgnoreSensor2');
         $e = $this->Enable4Ident('StationIgnoreSensor2');
-        $this->MaintainVariable('StationIgnoreSensor2', $this->Translate('Station ignores sensor 2'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('StationIgnoreSensor2', $this->Translate('Station ignores sensor 2'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('StationIgnoreSensor2', $e);
         }
@@ -613,13 +616,13 @@ class OpenSprinkler extends IPSModule
         }
         $u = $this->Use4Ident('ProgramEnabled');
         $e = $this->Enable4Ident('ProgramEnabled');
-        $this->MaintainVariable('ProgramEnabled', $this->Translate('Program is enabled'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('ProgramEnabled', $this->Translate('Program is enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('ProgramEnabled', $e);
         }
         $u = $this->Use4Ident('ProgramWeatherAdjust');
         $e = $this->Enable4Ident('ProgramWeatherAdjust');
-        $this->MaintainVariable('ProgramWeatherAdjust', $this->Translate('Program with weather adjustments'), VARIABLETYPE_BOOLEAN, 'OpenSprinkler.YesNo', $vpos++, $u);
+        $this->MaintainVariable('ProgramWeatherAdjust', $this->Translate('Program with weather adjustments'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
         if ($u) {
             $this->MaintainAction('ProgramWeatherAdjust', $e);
         }
@@ -729,12 +732,15 @@ class OpenSprinkler extends IPSModule
         if ($module_disable) {
             $this->MaintainTimer('QueryStatus', 0);
             $this->MaintainTimer('SendVariables', 0);
+            $this->MaintainTimer('BackupConfig', 0);
             $this->MaintainStatus(IS_INACTIVE);
             return;
         }
 
         $mqtt_topic = $this->ReadPropertyString('mqtt_topic');
-        $this->SetReceiveDataFilter('.*' . $mqtt_topic . '.*');
+        $mqtt_filter = '.*' . $mqtt_topic . '.*';
+        $this->SetReceiveDataFilter($mqtt_filter);
+        $this->SendDebug(__FUNCTION__, 'SetReceiveDataFilter("' . $mqtt_filter . '")', 0);
 
         $this->MaintainStatus(IS_ACTIVE);
 
@@ -1869,6 +1875,18 @@ class OpenSprinkler extends IPSModule
             if ($fnd) {
                 $this->SendDebug(__FUNCTION__, '... WeatherQueryStatus (settings.wterr)=' . $wterr, 0);
                 $this->SetValue('WeatherQueryStatus', $wterr);
+
+                if ($wterr) {
+                    $vadd = [];
+                    $vadd[] = 'wterr=' . $wterr . '(' . $this->WeatherStatus2String($wterr) . ')';
+
+                    $wtreason = $this->GetArrayElem($jdata, 'settings.wtreason', 0, $fnd);
+                    if ($fnd) {
+                        $vadd[] = 'wtreason=' . $wtreason . '(' . $this->WeatherReason2String($wtreason) . ')';
+                    }
+
+                    $this->SendDebug(__FUNCTION__, '... => ' . implode(', ', $vadd), 0);
+                }
             }
         }
 
@@ -2975,30 +2993,54 @@ class OpenSprinkler extends IPSModule
                 switch ($st) {
                     case 0: // local
                         $interface = sprintf(self::$STATION_PREFIX . '%02d', $sid + 1);
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=local station', 0);
                         break;
                     case 1: // RF (radio frequency) station
+                        // legacy 16-byte RF hex code or the new 25-byte code (prefixed with H).
                         $interface = $this->Translate('RF');
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=RF station', 0);
                         break;
                     case 2: // remote station (IP)
-                        $sd = $this->GetArrayElem($special_stations, $sid . '.sd', 0);
+                        $sd = (string) $this->GetArrayElem($special_stations, $sid . '.sd', '');
                         $ip = strval(hexdec(substr($sd, 0, 2))) . '.' . strval(hexdec(substr($sd, 2, 2))) . '.' . strval(hexdec(substr($sd, 4, 2))) . '.' . strval(hexdec(substr($sd, 6, 2)));
                         $port = hexdec(substr($sd, 8, 4));
                         $rsid = hexdec(substr($sd, 12, 2));
-                        $interface = $this->Translate('remote') . sprintf(' [S%02d]', $sid + 1);
+                        $interface = $this->Translate('remote') . sprintf(' [S%02d]', $rsid + 1);
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=remote station, ip=' . $ip . ', port=' . $port . ', rsid=' . $rsid, 0);
                         break;
                     case 3: // GPIO station
+                        // 3 bytes. First 2 bytes: GPIO index; third byte: active state (1 or 0).
                         $interface = $this->Translate('GPIO');
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=GPIO station', 0);
                         break;
                     case 4: // HTTP station
+                        $sd = (string) $this->GetArrayElem($special_stations, $sid . '.sd', '');
+                        $_sd = explode(',', $sd);
+                        $server = $_sd[0] ?? '';
+                        $port = $_sd[1] ?? '';
+                        $on_cmd = $_sd[2] ?? '';
+                        $off_cmd = $_sd[3] ?? '';
                         $interface = $this->Translate('HTTP');
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=remote station (HTTP), server=' . $server . ', port=' . $port . ', on_cmd=' . $on_cmd . ', off_cmd=' . $off_cmd, 0);
                         break;
                     case 5: // HTTPS stations
+                        $sd = (string) $this->GetArrayElem($special_stations, $sid . '.sd', '');
+                        $_sd = explode(',', $sd);
+                        $server = $_sd[0] ?? '';
+                        $port = $_sd[1] ?? '';
+                        $on_cmd = $_sd[2] ?? '';
+                        $off_cmd = $_sd[3] ?? '';
                         $interface = $this->Translate('HTTPS');
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=remote station (HTTPS), server=' . $server . ', port=' . $port . ', on_cmd=' . $on_cmd . ', off_cmd=' . $off_cmd, 0);
                         break;
                     case 6: // remote station (OTC)
                         $interface = $this->Translate('remote (OTC)');
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=OTC station', 0);
                         break;
                     default:
+                        $sd = (string) $this->GetArrayElem($special_stations, $sid . '.sd', '');
+                        $interface = '#' . $st;
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=' . $st . ', sd=' . $sd, 0);
                         break;
                 }
             } else {
@@ -3332,6 +3374,7 @@ class OpenSprinkler extends IPSModule
                                         $has_usage = true;
                                     } else {
                                         $usage = 0;
+                                        $has_usage = false;
                                     }
                                     $this->SendDebug(__FUNCTION__, 'flow=' . $flow . ', duration=' . $duration . ' => usage=' . $usage . ' l', 0);
                                 } else {
@@ -3380,6 +3423,40 @@ class OpenSprinkler extends IPSModule
                             $this->AddLog4Station($sid, $start, $end, $duration, $flow, $usage);
 
                             $this->DelCurRun($sid);
+
+                            // Verbrauch wird nur dann tatsächlich gemessen, wenn es eine Wasseruhr gibt oder
+                            // einen Durchflusssensor, der von diesem Bewässerungskreis nicht ignoriert wird
+                            if ($this->HasWaterMeter()) {
+                                $usage_measured = true;
+                            } else {
+                                $usage_measured = false;
+                                foreach ([1, 2] as $sni) {
+                                    $snt = $this->GetArrayElem($controller_infos, 'sensor_type.' . $sni, self::$SENSOR_TYPE_NONE);
+                                    $ignore_sn = (bool) $this->GetArrayElem($station_info, 'ignore_sn' . $sni, false);
+                                    if ($snt == self::$SENSOR_TYPE_FLOW && $ignore_sn == false) {
+                                        $usage_measured = true;
+                                    }
+                                }
+                            }
+
+                            if ($usage_measured && $has_usage && $usage == 0 && $has_duration && $duration >= 60) {
+                                $params = [
+                                    'type'     => 'usage',
+                                    'sid'      => $sid,
+                                    'station'  => $station_info['name'],
+                                    'usage'    => $usage,
+                                    'duration' => $duration,
+                                ];
+
+                                $s = 'No water usage of station "{$station}" in {$duration}';
+                                $p = [
+                                    '{$station}'  => $station_info['name'],
+                                    '{$duration}' => $this->FormatDuration((float) $duration)
+                                ];
+                                $msg = $this->TranslateFormat($s, $p);
+
+                                $this->Notify($msg, 'warn', $params);
+                            }
                         }
                     }
                 }
@@ -4956,7 +5033,7 @@ class OpenSprinkler extends IPSModule
             }
         }
         foreach ($associations as $a) {
-            IPS_SetVariableProfileAssociation($ident, $a['Value'], $a['Name'], '', -1);
+            @IPS_SetVariableProfileAssociation($ident, $a['Value'], $a['Name'], '', -1);
         }
     }
 
@@ -5512,6 +5589,7 @@ class OpenSprinkler extends IPSModule
                     continue;
                 }
             }
+            $sname = '';
             for ($i = 0; $i < count($station_infos); $i++) {
                 if ($station_infos[$i]['sid'] == $log['sid']) {
                     $sname = $station_infos[$i]['name'];
@@ -5945,7 +6023,7 @@ class OpenSprinkler extends IPSModule
         $now = time();
 
         $dname = $this->GetArrayElem($jdata, 'settings.dname', '');
-        $fname = $path . DIRECTORY_SEPARATOR . 'backup-' . $dname . '_' . date('YmdHis', $now) . '.csv';
+        $fname = $path . DIRECTORY_SEPARATOR . 'backup-' . $dname . '_' . date('YmdHis', $now) . '.json';
 
         $fp = fopen($fname, 'w');
         if ($fp == false) {
@@ -5976,7 +6054,7 @@ class OpenSprinkler extends IPSModule
                 return false;
             }
 
-            $fname = $path . DIRECTORY_SEPARATOR . 'backup_sensors-' . $dname . '_' . date('YmdHis', $now) . '.csv';
+            $fname = $path . DIRECTORY_SEPARATOR . 'backup_sensors-' . $dname . '_' . date('YmdHis', $now) . '.json';
 
             $fp = fopen($fname, 'w');
             if ($fp == false) {
@@ -6017,7 +6095,7 @@ class OpenSprinkler extends IPSModule
             }
             $pathname = $object->getPathname();
             $basename = basename($pathname);
-            if (preg_match('/^.*' . $dname . '.*\.csv$/i', $basename) == false) {
+            if (preg_match('/^.*' . preg_quote($dname, '/') . '.*\.(json|csv)$/i', $basename) != 1) {
                 continue;
             }
             $a = $now - filemtime($pathname);

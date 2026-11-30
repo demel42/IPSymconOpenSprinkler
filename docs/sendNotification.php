@@ -18,5 +18,11 @@ if ($type == 'flow') {
 
     $message = '"' . $station . '" hat erhöhten Wasserfluss von ' . $flow_rate . ' l/min (' . $percent . '%)';
 }
+if ($type == 'usage') {
+    $station = $_IPS['station'];
+    $duration = (int) $_IPS['duration']; // Sekunden
+
+    $message = '"' . $station . '" lief ' . round($duration / 60) . ' min ohne Wasserverbrauch';
+}
 
 IPS_LogMessage($scriptName, $message);

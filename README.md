@@ -120,7 +120,6 @@ Zurückgeliefert wird eine JSON-kodierte Struktur, die recht selbsterklärend se
 Es werden folgende Variablenprofile angelegt:
 * Boolean<br>
 OpenSprinkler.SensorState,
-OpenSprinkler.YesNo,
 
 * Integer<br>
 OpenSprinkler.Current,
@@ -168,60 +167,4 @@ OpenSprinkler.WaterFlowrate,
 
 ## 7. Versions-Historie
 
-- 1.10 @ 07.07.2026 15:19
-  - Neu: optionales zyklisches Backup der Opensprinkler-Konfiguration
-  - Neu: optionaler Empfang von analogen Sensorwerten per MQTT
-
-- 1.9 @ 16.05.2026 12:53
-  - Fix: Änderung von deprecated php code
-  - update submodule CommonStubs
-
-- 1.8 @ 18.04.2026 17:13
-  - Verbesserung: optionale Variablen für den verfügbaren Arbeitsspeicher und Speicherplatz
-  - Ergänzung: Unterstützung für die Hardware-Versіon 4.0
-  - Fix: Beachten des Schalters "verwende" bei der Erzeugung von Nachrichten zur Wertübertragung an der Controller
-
-- 1.7 @ 31.03.2026 08:42
-  - Verbesserung: Prüfen, ob bei dem Empfang von MQTT der Basis-Topic zu der Instanz passt
-  - Verbesserung: nur dann eine Nachricht zur Werte-Übertragung per MQTT erzeugen, wenn ein Topic sowie entsprechende Variablen konfiguriert sind
-
-- 1.6 @ 29.03.2026 15:18
-  - Fix: Unterschied zwischen fehlerhaften json-Daten und leerem Array beachten
-  - Neu: Ausgabe des Memory-Verbrauchs des OpenSprinkler-Controller im Instanz-Debug
-
-- 1.5 @ 28.03.2026 10:00
-  - Fix: Angabe zum "vendor" fehlte
-  - Änderung: Daten vom OpenSprinkler kommen nun UTF8-kodiert
-  - Änderung: Variablen StationInfo, StationRunning, StationLast und ProgramInfo, ProgrammRunning, ProgramLast sind nun keine ~TextBox sondern ohne Variablenprofil
-  - Fix: Anpassung für IPS 9
-  - Fix: interne Änderung
-  - update submodule CommonStubs
-
-- 1.4 @ 18.08.2025 18:31
-  - Neu: Angabe von Dauern (Unterbrechung, Pause, Laufzeit) kann nun optional alternativ als Zeichenkette angegeben werden
-
-- 1.3.1 @ 14.08.2025 11:07
-  - Fix: Typo in Beispiel-Script docs/notify.php
-
-- 1.3 @ 09.07.2025 12:55
-  - Neu: internes Log incl. Abruffunktion GetLogs()
-  - Neu: testhalber Abruf und Auswertung vom Log des OpenSprinkler-Controllers; Ausgabe im Debug
-  - Neu: Rundung von Wasserdurchfluß und Wasserverbrauch
-  - Neu: Zusammenfassung der Bewässerung für das ganze System mit Auswahl von Gruppierung und Anzahl Tagen und pro Bewässerungskreis
-  - Verbesserung: vervollständigte Auswertung von MQTT 'station/#' mit Berücksichtigung des externen Wasserzählers  und Erzeugung des internen Log-Eintrags.
-  - Verbesserung: die MQTT-Nachrichten (insbesondere auch 'station/#') kommen nicht in der Reihenfolge des realen Ablaufs, das wird nun abgefangen
-  - Verbesserung: README überarbeitet
-  - Fix: diverse Anpassungen und Korrekturen
-
-- 1.2 @ 13.04.2025 17:17
-  - Neu: externe Wasseruhr zur Ermittlung des Wasserverbrauchs
-  - Neu: Script zur Ausgabe von Warnungen (derzeit Strömungsmenge und Monitoring (Bestandteil des Software-Erweiterung des OpenSprinklerShop)
-  - Fix: diverse Anpassungen und Korrekturen
-
-- 1.1 @ 23.03.2025 15:07
-  - Fix: Änderung in der API: der Abruf "je" liefert einen Leerstring, denn keine special-stations definiert sind
-  - Fix: fehlende Übersetzung
-  - Fix: Schreibfehler
-
-- 1.0 @ 02.01.2025 13:48
-  - Initiale Version
+Siehe [CHANGELOG.md](CHANGELOG.md).
