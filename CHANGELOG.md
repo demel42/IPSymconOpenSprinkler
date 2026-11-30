@@ -1,5 +1,9 @@
 # Versions-Historie
 
+- 1.11.1 @ 30.11.2026 19:35
+  - Neu: bei Remote-Stationen (OTC) wird die Station auf dem Zielgerät angezeigt
+  - Fix: Fehlermeldung beim Schreiben der Backup-Datei nutzte eine undefinierte Variable
+
 - 1.11 @ 30.11.2026 18:41
   - Neu: Benachrichtigung, wenn ein Bewässerungskreis mindestens eine Minute lief, aber kein Wasserverbrauch gemessen wurde (nur bei Wasseruhr oder einem vom Kreis nicht ignorierten Durchflusssensor)
   - Fix: Timer wurden beim Systemstart auch bei deaktivierter Instanz gestartet; der Backup-Timer wird beim Deaktivieren jetzt ebenfalls gestoppt

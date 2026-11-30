@@ -3034,8 +3034,13 @@ class OpenSprinkler extends IPSModule
                         $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=remote station (HTTPS), server=' . $server . ', port=' . $port . ', on_cmd=' . $on_cmd . ', off_cmd=' . $off_cmd, 0);
                         break;
                     case 6: // remote station (OTC)
-                        $interface = $this->Translate('remote (OTC)');
-                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=OTC station', 0);
+                        // "<token>,<sid>": OTC-Token (32 Zeichen), Station auf dem Zielgerät (2 Hex-Ziffern, 0-basiert)
+                        $sd = (string) $this->GetArrayElem($special_stations, $sid . '.sd', '');
+                        $_sd = explode(',', $sd);
+                        $token = $_sd[0];
+                        $rsid = hexdec($_sd[1] ?? '0');
+                        $interface = $this->Translate('remote (OTC)') . sprintf(' [S%02d]', $rsid + 1);
+                        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ': type=remote station (OTC), token=' . substr($token, 0, 2) . '…' . substr($token, -4) . ', rsid=' . $rsid, 0);
                         break;
                     default:
                         $sd = (string) $this->GetArrayElem($special_stations, $sid . '.sd', '');
@@ -6027,7 +6032,7 @@ class OpenSprinkler extends IPSModule
 
         $fp = fopen($fname, 'w');
         if ($fp == false) {
-            $this->SendDebug(__FUNCTION__, 'unabloe to open file "' . $tmpfile . '"', 0);
+            $this->SendDebug(__FUNCTION__, 'unable to open file "' . $fname . '"', 0);
             return;
         }
         $n = strlen($data);
@@ -6058,7 +6063,7 @@ class OpenSprinkler extends IPSModule
 
             $fp = fopen($fname, 'w');
             if ($fp == false) {
-                $this->SendDebug(__FUNCTION__, 'unabloe to open file "' . $tmpfile . '"', 0);
+                $this->SendDebug(__FUNCTION__, 'unable to open file "' . $fname . '"', 0);
                 return;
             }
             $n = strlen($data);
