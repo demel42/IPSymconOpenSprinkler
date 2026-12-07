@@ -163,7 +163,7 @@ class OpenSprinkler extends IPSModule
         }
 
         if (IPS_GetKernelRunlevel() == KR_READY && $message == VM_UPDATE && $data[1] == true /* changed */) {
-            $this->SendDebug(__FUNCTION__, 'timestamp=' . $timestamp . ', senderID=' . $senderID . ', message=' . $message . ', data=' . print_r($data, true), 0);
+            $this->SendDebug(__FUNCTION__, 'timestamp=' . $timestamp . ', senderID=' . $senderID . ', message=' . $message . ', data=' . $this->MaskDebug($data), 0);
         }
     }
 
@@ -1538,7 +1538,7 @@ class OpenSprinkler extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -1621,7 +1621,7 @@ class OpenSprinkler extends IPSModule
 
         foreach ($cur_runs as $cur_run) {
             if ($cur_run['sid'] == $sid) {
-                $this->SendDebug(__FUNCTION__, 'found cur_run=' . print_r($cur_run, true), 0);
+                $this->SendDebug(__FUNCTION__, 'found cur_run=' . $this->MaskDebug($cur_run), 0);
                 return $cur_run;
             }
         }
@@ -1648,7 +1648,7 @@ class OpenSprinkler extends IPSModule
                         $cur_runs[$i][$key] = $run[$key];
                     }
                 }
-                $this->SendDebug(__FUNCTION__, 'update cur_run=' . print_r($cur_runs[$i], true), 0);
+                $this->SendDebug(__FUNCTION__, 'update cur_run=' . $this->MaskDebug($cur_runs[$i]), 0);
                 $b = true;
                 break;
             }
@@ -1665,11 +1665,11 @@ class OpenSprinkler extends IPSModule
                 $cur_run['start'] = true;
             }
             $cur_runs[] = $cur_run;
-            $this->SendDebug(__FUNCTION__, 'create cur_run=' . print_r($cur_run, true), 0);
+            $this->SendDebug(__FUNCTION__, 'create cur_run=' . $this->MaskDebug($cur_run), 0);
         }
 
         if ($cur_runs != (array) @json_decode($this->ReadAttributeString('cur_runs'), true)) {
-            $this->SendDebug(__FUNCTION__, 'write cur_runs=' . print_r($cur_runs, true), 0);
+            $this->SendDebug(__FUNCTION__, 'write cur_runs=' . $this->MaskDebug($cur_runs), 0);
             $this->WriteAttributeString('cur_runs', json_encode($cur_runs));
         }
     }
@@ -1684,12 +1684,12 @@ class OpenSprinkler extends IPSModule
             if ($cur_run['sid'] != $sid) {
                 $_runs[] = $cur_run;
             } else {
-                $this->SendDebug(__FUNCTION__, 'delete cur_run=' . print_r($cur_run, true), 0);
+                $this->SendDebug(__FUNCTION__, 'delete cur_run=' . $this->MaskDebug($cur_run), 0);
             }
         }
 
         if ($_runs != (array) @json_decode($this->ReadAttributeString('cur_runs'), true)) {
-            $this->SendDebug(__FUNCTION__, 'update cur_runs=' . print_r($_runs, true), 0);
+            $this->SendDebug(__FUNCTION__, 'update cur_runs=' . $this->MaskDebug($_runs), 0);
             $this->WriteAttributeString('cur_runs', json_encode($_runs));
         }
     }
@@ -1781,7 +1781,7 @@ class OpenSprinkler extends IPSModule
             return;
         }
 
-        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
 
         $this->CheckDailyValues();
 
@@ -1984,7 +1984,7 @@ class OpenSprinkler extends IPSModule
                     $sidV[] = $sid;
                 }
             }
-            $this->SendDebug(__FUNCTION__, '... (stations.stn_dis)=' . print_r($stn_dis, true) . ' => sid=' . implode(', ', $sidV), 0);
+            $this->SendDebug(__FUNCTION__, '... (stations.stn_dis)=' . $this->MaskDebug($stn_dis) . ' => sid=' . implode(', ', $sidV), 0);
         }
 
         $ignore_rain = $this->GetArrayElem($jdata, 'stations.ignore_rain', [], $fnd);
@@ -1995,7 +1995,7 @@ class OpenSprinkler extends IPSModule
                     $sidV[] = $sid;
                 }
             }
-            $this->SendDebug(__FUNCTION__, '... (stations.ignore_rain)=' . print_r($ignore_rain, true) . ' => sid=' . implode(', ', $sidV), 0);
+            $this->SendDebug(__FUNCTION__, '... (stations.ignore_rain)=' . $this->MaskDebug($ignore_rain) . ' => sid=' . implode(', ', $sidV), 0);
         }
 
         $ignore_sn1 = $this->GetArrayElem($jdata, 'stations.ignore_sn1', [], $fnd);
@@ -2028,13 +2028,13 @@ class OpenSprinkler extends IPSModule
                     $sidV[] = $sid;
                 }
             }
-            $this->SendDebug(__FUNCTION__, '... (settings.sbits)=' . print_r($sbits, true) . ' => sid=' . implode(', ', $sidV), 0);
+            $this->SendDebug(__FUNCTION__, '... (settings.sbits)=' . $this->MaskDebug($sbits) . ' => sid=' . implode(', ', $sidV), 0);
         }
 
         if ($has_flowmeter && $has_ASB) {
             $stn_favg = (array) $this->GetArrayElem($jdata, 'stations.stn_favg', [], $fnd);
             if ($fnd) {
-                $this->SendDebug(__FUNCTION__, '... (stations.stn_favg)=' . print_r($stn_favg, true), 0);
+                $this->SendDebug(__FUNCTION__, '... (stations.stn_favg)=' . $this->MaskDebug($stn_favg), 0);
             }
         }
 
@@ -2274,7 +2274,7 @@ class OpenSprinkler extends IPSModule
             IPS_SemaphoreLeave($this->SemaphoreID);
             return;
         }
-        $this->SendDebug(__FUNCTION__, 'db_jdata=' . print_r($db_jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'db_jdata=' . $this->MaskDebug($db_jdata), 0);
         $heap = $this->GetArrayElem($db_jdata, 'heap', '');
         if ($heap != '') {
             $heap = $this->size2str((int) $heap);
@@ -2304,7 +2304,7 @@ class OpenSprinkler extends IPSModule
                 IPS_SemaphoreLeave($this->SemaphoreID);
                 return;
             }
-            $this->SendDebug(__FUNCTION__, 'du_jdata=' . print_r($du_jdata, true), 0);
+            $this->SendDebug(__FUNCTION__, 'du_jdata=' . $this->MaskDebug($du_jdata), 0);
 
             /*
             01.04.2026, 11:07:54 |          QueryStatus | du_jdata=Array
@@ -2446,7 +2446,7 @@ class OpenSprinkler extends IPSModule
 
         $ps = (array) $this->GetArrayElem($jdata, 'settings.ps', [], $fnd);
         if ($fnd) {
-            $this->SendDebug(__FUNCTION__, '... (settings.ps)=' . print_r($ps, true), 0);
+            $this->SendDebug(__FUNCTION__, '... (settings.ps)=' . $this->MaskDebug($ps), 0);
             for ($ps_sid = 0; $ps_sid < count($ps); $ps_sid++) {
                 $ps_pid = (int) $this->GetArrayElem($ps, $ps_sid . '.0', 0);
                 $rem = $this->GetArrayElem($ps, $ps_sid . '.1', 0);
@@ -2502,7 +2502,7 @@ class OpenSprinkler extends IPSModule
         $running_stationsV = [];
         $sbits = (array) $this->GetArrayElem($jdata, 'settings.sbits', [], $fnd);
         if ($fnd) {
-            $this->SendDebug(__FUNCTION__, '... (settings.sbits)=' . print_r($sbits, true), 0);
+            $this->SendDebug(__FUNCTION__, '... (settings.sbits)=' . $this->MaskDebug($sbits), 0);
             for ($sid = 0; $sid < count($sbits) * 8; $sid++) {
                 if ($this->idx_in_bytes($sid, $sbits)) {
                     $this->SendDebug(__FUNCTION__, '....... sid=' . $sid . ', active', 0);
@@ -2526,7 +2526,7 @@ class OpenSprinkler extends IPSModule
         $last_station = '';
         $lrun = (array) $this->GetArrayElem($jdata, 'settings.lrun', [], $fnd);
         if ($fnd) {
-            $this->SendDebug(__FUNCTION__, '... (settings.lrun)=' . print_r($lrun, true), 0);
+            $this->SendDebug(__FUNCTION__, '... (settings.lrun)=' . $this->MaskDebug($lrun), 0);
             $lr_sid = (int) $lrun[0];
             $lr_pid = (int) $lrun[1];
             $lr_dur = $lrun[2];
@@ -2869,13 +2869,13 @@ class OpenSprinkler extends IPSModule
             $program_infos[] = $e;
         }
 
-        $this->SendDebug(__FUNCTION__, 'controller_infos=' . print_r($controller_infos, true), 0);
+        $this->SendDebug(__FUNCTION__, 'controller_infos=' . $this->MaskDebug($controller_infos), 0);
         $this->WriteAttributeString('controller_infos', json_encode($controller_infos));
 
-        $this->SendDebug(__FUNCTION__, 'station_infos=' . print_r($station_infos, true), 0);
+        $this->SendDebug(__FUNCTION__, 'station_infos=' . $this->MaskDebug($station_infos), 0);
         $this->WriteAttributeString('station_infos', json_encode($station_infos));
 
-        $this->SendDebug(__FUNCTION__, 'program_infos=' . print_r($program_infos, true), 0);
+        $this->SendDebug(__FUNCTION__, 'program_infos=' . $this->MaskDebug($program_infos), 0);
         $this->WriteAttributeString('program_infos', json_encode($program_infos));
     }
 
@@ -2907,11 +2907,11 @@ class OpenSprinkler extends IPSModule
         }
         $ja_data = json_decode($data, true);
         $a = (array) $this->GetArrayElem($ja_data, 'stations', []);
-        $this->SendDebug(__FUNCTION__, 'stations=' . print_r($a, true), 0);
+        $this->SendDebug(__FUNCTION__, 'stations=' . $this->MaskDebug($a), 0);
         $a = (array) $this->GetArrayElem($ja_data, 'options', []);
-        $this->SendDebug(__FUNCTION__, 'options=' . print_r($a, true), 0);
+        $this->SendDebug(__FUNCTION__, 'options=' . $this->MaskDebug($a), 0);
         $a = (array) $this->GetArrayElem($ja_data, 'programs', []);
-        $this->SendDebug(__FUNCTION__, 'programs=' . print_r($a, true), 0);
+        $this->SendDebug(__FUNCTION__, 'programs=' . $this->MaskDebug($a), 0);
 
         $nbrd = $this->GetArrayElem($ja_data, 'settings.nbrd', 1);
         $station_count = $nbrd * 8;
@@ -2934,7 +2934,7 @@ class OpenSprinkler extends IPSModule
         } else {
             $special_stations = [];
         }
-        $this->SendDebug(__FUNCTION__, 'special_stations=' . print_r($special_stations, true), 0);
+        $this->SendDebug(__FUNCTION__, 'special_stations=' . $this->MaskDebug($special_stations), 0);
 
         $remote_extension = (bool) $this->GetArrayElem($ja_data, 'options.re', false);
 
@@ -3063,11 +3063,11 @@ class OpenSprinkler extends IPSModule
         }
 
         if ($station_list != (array) @json_decode($this->ReadPropertyString('station_list'), true)) {
-            $this->SendDebug(__FUNCTION__, 'update station_list=' . print_r($station_list, true), 0);
+            $this->SendDebug(__FUNCTION__, 'update station_list=' . $this->MaskDebug($station_list), 0);
             $this->UpdateFormField('station_list', 'values', json_encode($station_list));
             $this->UpdateFormField('station_list', 'rowCount', count($station_list) > 0 ? count($station_list) : 1);
         } else {
-            $this->SendDebug(__FUNCTION__, 'unchanges station_list=' . print_r($station_list, true), 0);
+            $this->SendDebug(__FUNCTION__, 'unchanges station_list=' . $this->MaskDebug($station_list), 0);
         }
 
         $sensor_list = [];
@@ -3121,11 +3121,11 @@ class OpenSprinkler extends IPSModule
             }
 
             if ($sensor_list != (array) @json_decode($this->ReadPropertyString('sensor_list'), true)) {
-                $this->SendDebug(__FUNCTION__, 'update sensor_list=' . print_r($sensor_list, true), 0);
+                $this->SendDebug(__FUNCTION__, 'update sensor_list=' . $this->MaskDebug($sensor_list), 0);
                 $this->UpdateFormField('sensor_list', 'values', json_encode($sensor_list));
                 $this->UpdateFormField('sensor_list', 'rowCount', count($sensor_list) > 0 ? count($sensor_list) : 1);
             } else {
-                $this->SendDebug(__FUNCTION__, 'unchanges sensor_list=' . print_r($sensor_list, true), 0);
+                $this->SendDebug(__FUNCTION__, 'unchanges sensor_list=' . $this->MaskDebug($sensor_list), 0);
             }
             $this->UpdateFormField('sensor_list', 'visible', true);
             $this->UpdateFormField('sensor_errmsg', 'visible', false);
@@ -3174,11 +3174,11 @@ class OpenSprinkler extends IPSModule
             }
 
             if ($program_list != (array) @json_decode($this->ReadPropertyString('program_list'), true)) {
-                $this->SendDebug(__FUNCTION__, 'update program_list=' . print_r($program_list, true), 0);
+                $this->SendDebug(__FUNCTION__, 'update program_list=' . $this->MaskDebug($program_list), 0);
                 $this->UpdateFormField('program_list', 'values', json_encode($program_list));
                 $this->UpdateFormField('program_list', 'rowCount', count($program_list) > 0 ? count($program_list) : 1);
             } else {
-                $this->SendDebug(__FUNCTION__, 'unchanged program_list=' . print_r($program_list, true), 0);
+                $this->SendDebug(__FUNCTION__, 'unchanged program_list=' . $this->MaskDebug($program_list), 0);
             }
             $this->UpdateFormField('program_list', 'visible', true);
             $this->UpdateFormField('program_errmsg', 'visible', false);
@@ -3226,7 +3226,7 @@ class OpenSprinkler extends IPSModule
                 break;
         }
 
-        $this->SendDebug(__FUNCTION__, 'topic=' . $topic . ', payload=' . print_r($payload, true), 0);
+        $this->SendDebug(__FUNCTION__, 'topic=' . $topic . ', payload=' . $this->MaskDebug($payload), 0);
 
         $controller_infos = (array) @json_decode($this->ReadAttributeString('controller_infos'), true);
         $station_infos = (array) @json_decode($this->ReadAttributeString('station_infos'), true);
@@ -3693,7 +3693,7 @@ class OpenSprinkler extends IPSModule
         }
 
         $jdata = @json_decode($data, true);
-        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
     }
 
     private function LocalRequestAction($ident, $value)
@@ -3773,7 +3773,7 @@ class OpenSprinkler extends IPSModule
                 if ($this->Use4Ident('RainDelay')) {
                     $t = $this->DecodeDuration((string) $value);
                     if (($t % 3600) != $t) {
-                        $this->SendDebug(__FUNCTION__, 'ŗain delay is hour based => restricted (' . $this->FormatDuration($t % 3600) . ')', 0);
+                        $this->SendDebug(__FUNCTION__, 'rain delay is hour based => restricted (' . $this->FormatDuration($t % 3600) . ')', 0);
                         $t -= ($t % 3600);
                     }
                 }
@@ -4045,6 +4045,13 @@ class OpenSprinkler extends IPSModule
         }
     }
 
+    // maskiert Geheimnisse im Debug: Passwort-Hash ("pw" in der URL), Token/Passwörter (z. B. OTC, MQTT, E-Mail) und Keys (IFTTT, Wetter) in den Daten
+    private function MaskDebug($data)
+    {
+        $password = $this->ReadPropertyString('password');
+        return $this->MaskSecrets($data, [md5($password)], ['pw', 'ifkey', 'key']);
+    }
+
     private function build_url($url, $params)
     {
         $n = 0;
@@ -4083,12 +4090,12 @@ class OpenSprinkler extends IPSModule
         ];
         $header = $this->build_header($headerfields);
 
-        $this->SendDebug(__FUNCTION__, 'url=' . $url, 0);
+        $this->SendDebug(__FUNCTION__, 'url=' . $this->MaskDebug($url), 0);
 
         $time_start = microtime(true);
 
         if ($header != '') {
-            $this->SendDebug(__FUNCTION__, '    header=' . print_r($header, true), 0);
+            $this->SendDebug(__FUNCTION__, '    header=' . $this->MaskDebug($header), 0);
         }
 
         $curl_opts = [
@@ -4114,7 +4121,7 @@ class OpenSprinkler extends IPSModule
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
-        $this->SendDebug(__FUNCTION__, ' => response=' . $response, 0);
+        $this->SendDebug(__FUNCTION__, ' => response=' . $this->MaskDebug($response), 0);
 
         $statuscode = 0;
         $err = '';
@@ -4126,8 +4133,8 @@ class OpenSprinkler extends IPSModule
             $header_size = $curl_info['header_size'];
             $head = substr($response, 0, $header_size);
             $body = substr($response, $header_size);
-            $this->SendDebug(__FUNCTION__, ' => head=' . $head, 0);
-            $this->SendDebug(__FUNCTION__, ' => body=' . $body, 0);
+            $this->SendDebug(__FUNCTION__, ' => head=' . $this->MaskDebug($head), 0);
+            $this->SendDebug(__FUNCTION__, ' => body=' . $this->MaskDebug($body), 0);
 
             if ($httpcode != 200) {
                 if ($httpcode >= 500 && $httpcode <= 599) {
@@ -4758,7 +4765,7 @@ class OpenSprinkler extends IPSModule
             $this->SendDebug(__FUNCTION__, 'no station_info for sid=' . $sid, 0);
             return false;
         }
-        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ', info=' . print_r($station_info, true), 0);
+        $this->SendDebug(__FUNCTION__, 'sid=' . $sid . ', info=' . $this->MaskDebug($station_info), 0);
 
         if ($this->Enable4Ident('StationStartManually')) {
             $this->MaintainAction('StationStartManually', true);
@@ -4898,7 +4905,7 @@ class OpenSprinkler extends IPSModule
             $this->SendDebug(__FUNCTION__, 'no program_info for pid=' . $pid, 0);
             return false;
         }
-        $this->SendDebug(__FUNCTION__, 'pid=' . $pid . ', info=' . print_r($program_info, true), 0);
+        $this->SendDebug(__FUNCTION__, 'pid=' . $pid . ', info=' . $this->MaskDebug($program_info), 0);
 
         if ($this->Use4Ident('ProgramEnabled')) {
             $this->SetValue('ProgramEnabled', $program_info['enabled']);
@@ -5356,7 +5363,7 @@ class OpenSprinkler extends IPSModule
             $params['message'] = $message;
             $params['severity'] = $severity;
             @$s = IPS_RunScriptWaitEx($notification_scriptID, $params);
-            $this->SendDebug(__FUNCTION__, '... IPS_RunScriptWaitEx(' . $notification_scriptID . ', ' . print_r($params, true) . ')=' . $s, 0);
+            $this->SendDebug(__FUNCTION__, '... IPS_RunScriptWaitEx(' . $notification_scriptID . ', ' . $this->MaskDebug($params) . ')=' . $s, 0);
         }
     }
 
@@ -5408,7 +5415,7 @@ class OpenSprinkler extends IPSModule
                 $this->SendDebug(__FUNCTION__, 'malformed data', 0);
                 return;
             }
-            $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+            $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
             $jlog = array_merge($jlog, $jdata);
         }
 
@@ -6023,7 +6030,7 @@ class OpenSprinkler extends IPSModule
         $jdata['status'] = $jdata['status']['sn'];
 
         $data = json_encode($jdata);
-        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
 
         $now = time();
 

@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 1.12 @ 07.12.2026 12:20
+  - Änderung: Geheimnisse (Passwort-Hash, Token, Passwörter und Keys aus den Controller-Einstellungen) werden im Debug maskiert; im Panel „Information“ lassen sie sich für eine begrenzte Zeit einblenden
+  - Fix: Schreibfehler in der Dokumentation
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.11.1 @ 30.11.2026 19:35
   - Neu: bei Remote-Stationen (OTC) wird die Station auf dem Zielgerät angezeigt
   - Fix: Fehlermeldung beim Schreiben der Backup-Datei nutzte eine undefinierte Variable
@@ -31,7 +39,7 @@
 
 - 1.8 @ 18.04.2026 17:13
   - Verbesserung: optionale Variablen für den verfügbaren Arbeitsspeicher und Speicherplatz
-  - Ergänzung: Unterstützung für die Hardware-Versіon 4.0
+  - Ergänzung: Unterstützung für die Hardware-Version 4.0
   - Fix: Beachten des Schalters "verwende" bei der Erzeugung von Nachrichten zur Wertübertragung an der Controller
 
 - 1.7 @ 31.03.2026 08:42

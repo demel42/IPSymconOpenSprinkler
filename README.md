@@ -39,7 +39,7 @@ Alternativ kann das Modul über [Module Control](https://www.symcon.de/service/d
 
 ### b. Einrichtung in IPS
 
-Die Instanz ist mit einem MQTT-Server verbunden; hier kann der eventuell bereits vorhandene MQTT-Server mit der Portnummer ☆1883* verwendet werden.
+Die Instanz ist mit einem MQTT-Server verbunden; hier kann der eventuell bereits vorhandene MQTT-Server mit der Portnummer *1883* verwendet werden.
 Ich empfehle aber zur besseren Fehlersuche einen eigenen MQTT-Server auf einem anderen Port einzuricht - dem muss natürlich auf dem OpenSprinkler-Controller auch so angegeben werden.
 
 Nach Einrichtung der Zugangsdaten des Controller kann die Konfiguration des Controller (unter *Konfiguration der Steuereinheit*) abgerufen werden und steht dann in der Instanz zur Verfügung.
@@ -109,6 +109,8 @@ Zurückgeliefert wird eine JSON-kodierte Struktur, die recht selbsterklärend se
 | :------------------------ | :------  | :----------- | :----------- |
 | Instanz deaktivieren      | boolean  | false        | Instanz temporär deaktivieren |
 |                           |          |              | |
+
+Geheimnisse (Passwort-Hash in den Abrufen, Token und Passwörter der Controller-Einstellungen wie OTC, MQTT oder E-Mail, IFTTT- und Wetter-Keys) erscheinen im Debug normalerweise maskiert (`***`); im Panel _Information_ können sie für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).
 
 #### Aktionen
 
