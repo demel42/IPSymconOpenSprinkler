@@ -1,5 +1,10 @@
 # Versions-Historie
 
+- 1.13.2 @ 13.12.2026 15:51
+  - Änderung: Variablen, die eine Aktion haben können, behalten ihre bedienbare Darstellung, auch wenn die Aktion gerade abgeschaltet ist (die Kachel zeigt dann nur den Wert); betrifft „Manueller Start eines Kreises“ und dessen Laufzeit, „Schwellenwert der Überwachung des Wasserdurchfluss“ und „Bewässerungsniveau“
+  - update submodule CommonStubs
+    - Aufzählung: Profil-Suffix an den Texten
+
 - 1.13.1 @ 13.12.2026 15:25
   - Neu: Darstellungen auch für Bewässerungskreis- und Programm-Auswahl (Aufzählung mit den Namen, zur Laufzeit nachgeführt) sowie für „Pause der Warteschlange ausführen“ und „Manueller Start eines Kreises“ (Aufzählung mit beiden Optionen Setzen/Löschen bzw. Start/Stop)
   - Neu: Darstellungen auch für Variablen mit eigenen Variablenprofilen ohne Werte-Zuordnungen: Wertanzeige mit Einheit/Nachkommastellen, Eingaben von Stunden/Minuten/Sekunden als Schieberegler bzw. Werteingabe; Zeitdauern in Sekunden als _Dauer_ (h:mm:ss)

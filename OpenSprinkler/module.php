@@ -294,7 +294,10 @@ class OpenSprinkler extends IPSModule
         $vpos = 50;
         $u = $this->Use4Ident('WateringLevel');
         $e = $this->Enable4Ident('WateringLevel');
-        $this->CommonMaintainVariable('WateringLevel', $this->Translate('Watering level'), VARIABLETYPE_INTEGER, 'OpenSprinkler.WateringLevel', $vpos++, $u, $e);
+        // die Aktion hängt zur Laufzeit von der Wettermethode ab, die Darstellung nur davon, ob überhaupt eine Aktion möglich ist
+        $controller_infos = (array) @json_decode($this->ReadAttributeString('controller_infos'), true);
+        $withAction = (bool) $this->GetArrayElem($controller_infos, 'remote_extension', false) == false;
+        $this->CommonMaintainVariable('WateringLevel', $this->Translate('Watering level'), VARIABLETYPE_INTEGER, 'OpenSprinkler.WateringLevel', $vpos++, $u, $withAction);
         if ($u) {
             $this->MaintainAction('WateringLevel', $e);
         }
@@ -2261,7 +2264,6 @@ class OpenSprinkler extends IPSModule
         if ($this->Use4Ident('WateringLevel')) {
             $e = $this->Enable4Ident('WateringLevel');
             $this->MaintainAction('WateringLevel', $e);
-            $this->RefreshVariablePresentation('WateringLevel', 'OpenSprinkler.WateringLevel');
         }
 
         /*
@@ -4683,7 +4685,6 @@ class OpenSprinkler extends IPSModule
         foreach (['StationStartManuallyHours', 'StationStartManuallyMinutes', 'StationStartManuallySeconds', 'StationStartManuallyDuration'] as $ident) {
             if (@IPS_GetObjectIDByIdent($ident, $this->InstanceID) != false) {
                 $this->MaintainAction($ident, $enable);
-                $this->RefreshVariablePresentation($ident, 'OpenSprinkler.' . $ident);
             }
         }
     }
@@ -4740,7 +4741,6 @@ class OpenSprinkler extends IPSModule
             if ($this->Use4Ident('StationFlowThreshold')) {
                 $this->SetValue('StationFlowThreshold', 0);
                 $this->MaintainAction('StationFlowThreshold', false);
-                $this->RefreshVariablePresentation('StationFlowThreshold', 'OpenSprinkler.WaterFlowrate');
             }
             if ($this->Use4Ident('StationWaterUsage')) {
                 $this->SetValue('StationWaterUsage', 0);
@@ -4763,7 +4763,6 @@ class OpenSprinkler extends IPSModule
 
             if ($this->Use4Ident('StationStartManually')) {
                 $this->MaintainAction('StationStartManually', false);
-                $this->RefreshVariablePresentation('StationStartManually', $this->VarProf_StationStartManually);
                 $this->MaintainStartManuallyDurationAction(false);
             }
 
@@ -4789,7 +4788,6 @@ class OpenSprinkler extends IPSModule
             // ein deaktivierter Kreis kann nicht gestartet werden (der Controller lehnt ab)
             $startable = (bool) $station_info['disabled'] == false;
             $this->MaintainAction('StationStartManually', $startable);
-            $this->RefreshVariablePresentation('StationStartManually', $this->VarProf_StationStartManually);
             $this->MaintainStartManuallyDurationAction($startable);
         }
 
@@ -4848,7 +4846,6 @@ class OpenSprinkler extends IPSModule
         }
         if ($this->Enable4Ident('StationFlowThreshold', $sid)) {
             $this->MaintainAction('StationFlowThreshold', true);
-            $this->RefreshVariablePresentation('StationFlowThreshold', 'OpenSprinkler.WaterFlowrate');
         }
         if ($this->Use4Ident('StationWaterUsage', $sid)) {
             $this->SetValue('StationWaterUsage', $this->GetValue('StationWaterUsage' . $post));
