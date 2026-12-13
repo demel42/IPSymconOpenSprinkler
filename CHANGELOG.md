@@ -1,5 +1,15 @@
 # Versions-Historie
 
+- 1.13.1 @ 13.12.2026 15:25
+  - Neu: Darstellungen auch für Bewässerungskreis- und Programm-Auswahl (Aufzählung mit den Namen, zur Laufzeit nachgeführt) sowie für „Pause der Warteschlange ausführen“ und „Manueller Start eines Kreises“ (Aufzählung mit beiden Optionen Setzen/Löschen bzw. Start/Stop)
+  - Neu: Darstellungen auch für Variablen mit eigenen Variablenprofilen ohne Werte-Zuordnungen: Wertanzeige mit Einheit/Nachkommastellen, Eingaben von Stunden/Minuten/Sekunden als Schieberegler bzw. Werteingabe; Zeitdauern in Sekunden als _Dauer_ (h:mm:ss)
+  - Fix: „Pause der Warteschlange setzen“ hob eine bereits laufende Pause auf
+  - Fix: lehnt der Controller einen Befehl ab (z. B. Start eines deaktivierten Kreises), blieb die Instanz im Fehlerstatus hängen; jetzt nur eine Warnung im Log
+  - Fix: Darstellung von „Bewässerungslevel“ wurde bei Änderung der Wettermethode nicht nachgeführt
+  - Änderung: ist der gewählte Kreis deaktiviert, sind „Manueller Start“ und die Laufzeit-Eingabe nicht bedienbar
+  - update submodule CommonStubs
+    - `GetVarProfileDef()`, `UpdateVariablePresentation()`, `RefreshVariablePresentation()`, `VarProfile2SimplePresentation()`
+
 - 1.13 @ 13.12.2026 14:08
   - Neu: Darstellungen statt Variablenprofilen (ab Symcon 9.0), wählbar per Instanz-Eigenschaft (Standard: Variablenprofile); betrifft Variablen mit eigenen Variablenprofilen mit Werte-Zuordnungen
   - interne Änderungen: Definition der Variablenprofile in ModuleVarProfile()

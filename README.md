@@ -108,7 +108,7 @@ Zurückgeliefert wird eine JSON-kodierte Struktur, die recht selbsterklärend se
 | Eigenschaft               | Typ      | Standardwert | Beschreibung |
 | :------------------------ | :------  | :----------- | :----------- |
 | Instanz deaktivieren      | boolean  | false        | Instanz temporär deaktivieren |
-| Darstellungen statt Variablenprofilen verwenden | boolean | false | ab Symcon 9.0: Variablen mit eigenen Variablenprofilen mit Werte-Zuordnungen erhalten eine Darstellung (mit Aktion _Aufzählung_, sonst _Wertanzeige_); alle anderen behalten ihr Variablenprofil |
+| Darstellungen statt Variablenprofilen verwenden | boolean | false | ab Symcon 9.0: Variablen mit eigenen Variablenprofilen mit Werte-Zuordnungen erhalten eine Darstellung (mit Aktion _Aufzählung_, sonst _Wertanzeige_); Variablen ohne Werte-Zuordnungen erhalten _Wertanzeige_ (Einheit, Nachkommastellen), Eingaben _Schieberegler_ bzw. _Werteingabe_, Zeitdauern in Sekunden _Dauer_; die Auswahllisten für Kreise und Programme werden zur Laufzeit nachgeführt; Standardprofile (`~Switch`, `~UnixTimestamp` …) bleiben |
 |                           |          |              | |
 
 Geheimnisse (Passwort-Hash in den Abrufen, Token und Passwörter der Controller-Einstellungen wie OTC, MQTT oder E-Mail, IFTTT- und Wetter-Keys) erscheinen im Debug normalerweise maskiert (`***`); im Panel _Information_ können sie für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).

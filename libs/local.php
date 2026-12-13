@@ -673,7 +673,41 @@ trait OpenSprinklerLocalLib
     // modulspezifische Darstellung; null = keine eigene Regel (Legacy-Profil)
     private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
     {
-        $def = $this->ModuleVarProfile($profile);
+        switch ($profile) {
+            case $this->VarProf_Stations:
+            case $this->VarProf_Programs:
+                // Profil je Instanz, Zuordnungen (Namen) zur Laufzeit gepflegt
+                $def = $this->GetVarProfileDef($profile);
+                break;
+            case $this->VarProf_PauseQueueAction:
+                // im Profil nur die gerade mögliche Option, als Darstellung beide
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'associations' => [
+                        ['Wert' => 0, 'Name' => $this->Translate('Set'), 'Farbe' => -1],
+                        ['Wert' => 1, 'Name' => $this->Translate('Clear'), 'Farbe' => -1],
+                    ],
+                ];
+                break;
+            case $this->VarProf_StationStartManually:
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'associations' => [
+                        ['Wert' => 0, 'Name' => $this->Translate('Start'), 'Farbe' => -1],
+                        ['Wert' => 1, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
+                    ],
+                ];
+                break;
+            case 'OpenSprinkler.Duration':
+                // Sekunden als Dauer (h:mm:ss)
+                return [
+                    'PRESENTATION' => VARIABLE_PRESENTATION_DURATION,
+                    'FORMAT'       => 2,
+                ];
+            default:
+                $def = $this->ModuleVarProfile($profile);
+                break;
+        }
         if ($def == false) {
             return null;
         }
