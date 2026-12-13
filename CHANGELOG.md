@@ -1,5 +1,12 @@
 # Versions-Historie
 
+- 1.13 @ 13.12.2026 14:08
+  - Neu: Darstellungen statt Variablenprofilen (ab Symcon 9.0), wählbar per Instanz-Eigenschaft (Standard: Variablenprofile); betrifft Variablen mit eigenen Variablenprofilen mit Werte-Zuordnungen
+  - interne Änderungen: Definition der Variablenprofile in ModuleVarProfile()
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen: `RegisterPresentationProperty()`, `UsePresentation()`, `GetPresentationFormItem()`, `CommonMaintainVariable()`, `VarProfile2Presentation()`
+    - Darstellungen: Platzhalter in Zuordnungen (Wertanzeige bzw. Schieberegler mit Intervallen)
+
 - 1.12 @ 07.12.2026 12:20
   - Änderung: Geheimnisse (Passwort-Hash, Token, Passwörter und Keys aus den Controller-Einstellungen) werden im Debug maskiert; im Panel „Information“ lassen sie sich für eine begrenzte Zeit einblenden
   - Fix: Schreibfehler in der Dokumentation

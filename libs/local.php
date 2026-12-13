@@ -148,137 +148,536 @@ trait OpenSprinklerLocalLib
     public static $LOG_GROUPBY_SID = 2;
     public static $LOG_GROUPBY_SNAME = 3;
 
+    // Definition der eigenen (statischen) Variablenprofile; false, wenn unbekannt
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'OpenSprinkler.SensorState':
+                $associations = [
+                    ['Wert' => false, 'Name' => '-', 'Farbe' => -1],
+                    ['Wert' => true, 'Name' => $this->Translate('triggered'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.StationState':
+                $associations = [
+                    ['Wert' => self::$STATION_STATE_DISABLED, 'Name' => $this->Translate('disabled'), 'Farbe' => -1],
+                    ['Wert' => self::$STATION_STATE_READY, 'Name' => $this->Translate('ready'), 'Farbe' => -1],
+                    ['Wert' => self::$STATION_STATE_QUEUED, 'Name' => $this->Translate('queued'), 'Farbe' => -1],
+                    ['Wert' => self::$STATION_STATE_WATERING, 'Name' => $this->Translate('watering'), 'Farbe' => -1],
+                    ['Wert' => self::$STATION_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
+                    ['Wert' => self::$STATION_STATE_OPENED, 'Name' => $this->Translate('opened'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.ProgramStart':
+                $associations = [
+                    ['Wert' => self::$PROGRAM_START_NOP, 'Name' => '-', 'Farbe' => -1],
+                    ['Wert' => self::$PROGRAM_START_WITHOUT_WEATHER, 'Name' => $this->Translate('without weather adjustment'), 'Farbe' => -1],
+                    ['Wert' => self::$PROGRAM_START_WITH_WEATHER, 'Name' => $this->Translate('with weather adjustment'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.Duration':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' s',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.WateringLevel':
+                $associations = [
+                    ['Wert' => 1, 'Name' => '%d%%', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 250,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.RainDelayDuration':
+                $def = [
+                    'varType'      => VARIABLETYPE_STRING,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.RainDelayDays':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' d',
+                    'min'          => 0,
+                    'max'          => 99,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.RainDelayHours':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' h',
+                    'min'          => 0,
+                    'max'          => 23,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.RainDelayAction':
+                $associations = [
+                    ['Wert' => 0, 'Name' => $this->Translate('Set'), 'Farbe' => -1],
+                    ['Wert' => 1, 'Name' => $this->Translate('Clear'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.StopAllStations':
+                $associations = [
+                    ['Wert' => 0, 'Name' => $this->Translate('Execute'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.PauseQueueDuration':
+                $def = [
+                    'varType'      => VARIABLETYPE_STRING,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.PauseQueueHours':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' h',
+                    'min'          => 0,
+                    'max'          => 99,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.PauseQueueMinutes':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' m',
+                    'min'          => 0,
+                    'max'          => 59,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.PauseQueueSeconds':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' s',
+                    'min'          => 0,
+                    'max'          => 59,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.StationStartManuallyDuration':
+                $def = [
+                    'varType'      => VARIABLETYPE_STRING,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.StationStartManuallyHours':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' h',
+                    'min'          => 0,
+                    'max'          => 18,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.StationStartManuallyMinutes':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' m',
+                    'min'          => 0,
+                    'max'          => 59,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.StationStartManuallySeconds':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' s',
+                    'min'          => 0,
+                    'max'          => 59,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.Wifi':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' dBm',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Intensity',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.KB':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' KB',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.WeatherQueryStatus':
+                $associations = [];
+                foreach ($this->WeatherStatusMapping() as $value => $name) {
+                    $associations[] = ['Wert' => $value, 'Name' => $this->Translate($name), 'Farbe' => -1];
+                }
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.RebootCause':
+                $associations = [
+                    ['Wert' => self::$REBOOT_CAUSE_NONE, 'Name' => $this->Translate('None'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_RESET, 'Name' => $this->Translate('Factory reset'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_BUTTON, 'Name' => $this->Translate('Triggered by buttons'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_TO_AP_MODE, 'Name' => $this->Translate('Reset to AP mode'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_TIMER, 'Name' => $this->Translate('Web request'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_API, 'Name' => $this->Translate('Web request'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_TO_CLIENT_MODE, 'Name' => $this->Translate('Switch from AP to client mode'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_FWUPDATE, 'Name' => $this->Translate('Firmware update'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_WEATHER_FAIL, 'Name' => $this->Translate('Weather call failed for more than 24 hours'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_NETWORK_FAIL, 'Name' => $this->Translate('Network failed for too many times'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_NTP_SYNC, 'Name' => $this->Translate('Reboot due to first-time NTP sync'), 'Farbe' => -1],
+                    ['Wert' => self::$REBOOT_CAUSE_POWERON, 'Name' => $this->Translate('Power on'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.Current':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' mA',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.ProgramDayRestriction':
+                $associations = [
+                    ['Wert' => self::$PROGRAM_DAY_RESTRICTION_NONE, 'Name' => $this->Translate('none'), 'Farbe' => -1],
+                    ['Wert' => self::$PROGRAM_DAY_RESTRICTION_ODD, 'Name' => $this->Translate('odd'), 'Farbe' => -1],
+                    ['Wert' => self::$PROGRAM_DAY_RESTRICTION_EVEN, 'Name' => $this->Translate('even'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.ProgramScheduleType':
+                $associations = [
+                    ['Wert' => self::$PROGRAM_SCHEDULE_TYPE_WEEKDAY, 'Name' => $this->Translate('weekday'), 'Farbe' => -1],
+                    ['Wert' => self::$PROGRAM_SCHEDULE_TYPE_INTERVAL, 'Name' => $this->Translate('Interval'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.ProgramStarttimeType':
+                $associations = [
+                    ['Wert' => self::$PROGRAM_STARTTIME_TYPE_REPEATING, 'Name' => $this->Translate('repeating'), 'Farbe' => -1],
+                    ['Wert' => self::$PROGRAM_STARTTIME_TYPE_FIXED, 'Name' => $this->Translate('fixed'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.SummaryGroupBy':
+                $associations = [
+                    ['Wert' => self::$LOG_GROUPBY_NONE, 'Name' => $this->Translate('None'), 'Farbe' => -1],
+                    ['Wert' => self::$LOG_GROUPBY_DATE, 'Name' => $this->Translate('Date'), 'Farbe' => -1],
+                    ['Wert' => self::$LOG_GROUPBY_SID, 'Name' => $this->Translate('Station ID'), 'Farbe' => -1],
+                    ['Wert' => self::$LOG_GROUPBY_SNAME, 'Name' => $this->Translate('Station name'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.SummaryDays':
+                $associations = [
+                    ['Wert' => 0, 'Name' => $this->Translate('today only'), 'Farbe' => -1],
+                    ['Wert' => 1, 'Name' => '%d', 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 90,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'OpenSprinkler.IrrigationDurationHours':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' h',
+                    'min'          => 0,
+                    'max'          => 18,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.IrrigationDurationMinutes':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' m',
+                    'min'          => 0,
+                    'max'          => 59,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.IrrigationDurationSeconds':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' s',
+                    'min'          => 0,
+                    'max'          => 59,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Hourglass',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.WaterFlowrate':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' l/min',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 0.1,
+                    'digits'       => 2,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'OpenSprinkler.WaterFlowmeter':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' l',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $associations = [
-            ['Wert' => false, 'Name' => '-', 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('triggered'), 'Farbe' => -1],
+        $idents = [
+            'OpenSprinkler.SensorState',
+            'OpenSprinkler.StationState',
+            'OpenSprinkler.ProgramStart',
+            'OpenSprinkler.Duration',
+            'OpenSprinkler.WateringLevel',
+            'OpenSprinkler.RainDelayDuration',
+            'OpenSprinkler.RainDelayDays',
+            'OpenSprinkler.RainDelayHours',
+            'OpenSprinkler.RainDelayAction',
+            'OpenSprinkler.StopAllStations',
+            'OpenSprinkler.PauseQueueDuration',
+            'OpenSprinkler.PauseQueueHours',
+            'OpenSprinkler.PauseQueueMinutes',
+            'OpenSprinkler.PauseQueueSeconds',
+            'OpenSprinkler.StationStartManuallyDuration',
+            'OpenSprinkler.StationStartManuallyHours',
+            'OpenSprinkler.StationStartManuallyMinutes',
+            'OpenSprinkler.StationStartManuallySeconds',
+            'OpenSprinkler.Wifi',
+            'OpenSprinkler.KB',
+            'OpenSprinkler.WeatherQueryStatus',
+            'OpenSprinkler.RebootCause',
+            'OpenSprinkler.Current',
+            'OpenSprinkler.ProgramDayRestriction',
+            'OpenSprinkler.ProgramScheduleType',
+            'OpenSprinkler.ProgramStarttimeType',
+            'OpenSprinkler.SummaryGroupBy',
+            'OpenSprinkler.SummaryDays',
+            'OpenSprinkler.IrrigationDurationHours',
+            'OpenSprinkler.IrrigationDurationMinutes',
+            'OpenSprinkler.IrrigationDurationSeconds',
+            'OpenSprinkler.WaterFlowrate',
+            'OpenSprinkler.WaterFlowmeter',
         ];
-        $this->CreateVarProfile('OpenSprinkler.SensorState', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$STATION_STATE_DISABLED, 'Name' => $this->Translate('disabled'), 'Farbe' => -1],
-            ['Wert' => self::$STATION_STATE_READY, 'Name' => $this->Translate('ready'), 'Farbe' => -1],
-            ['Wert' => self::$STATION_STATE_QUEUED, 'Name' => $this->Translate('queued'), 'Farbe' => -1],
-            ['Wert' => self::$STATION_STATE_WATERING, 'Name' => $this->Translate('watering'), 'Farbe' => -1],
-            ['Wert' => self::$STATION_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
-            ['Wert' => self::$STATION_STATE_OPENED, 'Name' => $this->Translate('opened'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.StationState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$PROGRAM_START_NOP, 'Name' => '-', 'Farbe' => -1],
-            ['Wert' => self::$PROGRAM_START_WITHOUT_WEATHER, 'Name' => $this->Translate('without weather adjustment'), 'Farbe' => -1],
-            ['Wert' => self::$PROGRAM_START_WITH_WEATHER, 'Name' => $this->Translate('with weather adjustment'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.ProgramStart', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.Duration', VARIABLETYPE_INTEGER, ' s', 0, 0, 0, 0, 'Hourglass', [], $reInstall);
-
-        $associations = [
-            ['Wert' => 1, 'Name' => '%d%%', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.WateringLevel', VARIABLETYPE_INTEGER, '', 0, 250, 0, 1, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.RainDelayDuration', VARIABLETYPE_STRING, '', 0, 0, 0, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.RainDelayDays', VARIABLETYPE_INTEGER, ' d', 0, 99, 1, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.RainDelayHours', VARIABLETYPE_INTEGER, ' h', 0, 23, 1, 0, 'Hourglass', [], $reInstall);
-
-        $associations = [
-            ['Wert' => 0, 'Name' => $this->Translate('Set'), 'Farbe' => -1],
-            ['Wert' => 1, 'Name' => $this->Translate('Clear'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.RainDelayAction', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => 0, 'Name' => $this->Translate('Execute'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.StopAllStations', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.PauseQueueDuration', VARIABLETYPE_STRING, '', 0, 0, 0, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.PauseQueueHours', VARIABLETYPE_INTEGER, ' h', 0, 99, 1, 0, 'Hourglass', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.PauseQueueMinutes', VARIABLETYPE_INTEGER, ' m', 0, 59, 1, 0, 'Hourglass', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.PauseQueueSeconds', VARIABLETYPE_INTEGER, ' s', 0, 59, 1, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.StationStartManuallyDuration', VARIABLETYPE_STRING, '', 0, 0, 0, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.StationStartManuallyHours', VARIABLETYPE_INTEGER, ' h', 0, 18, 1, 0, 'Hourglass', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.StationStartManuallyMinutes', VARIABLETYPE_INTEGER, ' m', 0, 59, 1, 0, 'Hourglass', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.StationStartManuallySeconds', VARIABLETYPE_INTEGER, ' s', 0, 59, 1, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.Wifi', VARIABLETYPE_INTEGER, ' dBm', 0, 0, 0, 0, 'Intensity', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.KB', VARIABLETYPE_FLOAT, ' KB', 0, 0, 0, 1, '', [], $reInstall);
-
-        $associations = [];
-        foreach ($this->WeatherStatusMapping() as $value => $name) {
-            $associations[] = ['Wert' => $value, 'Name' => $this->Translate($name), 'Farbe' => -1];
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
         }
-        $this->CreateVarProfile('OpenSprinkler.WeatherQueryStatus', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
+    }
 
-        $associations = [
-            ['Wert' => self::$REBOOT_CAUSE_NONE, 'Name' => $this->Translate('None'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_RESET, 'Name' => $this->Translate('Factory reset'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_BUTTON, 'Name' => $this->Translate('Triggered by buttons'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_TO_AP_MODE, 'Name' => $this->Translate('Reset to AP mode'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_TIMER, 'Name' => $this->Translate('Web request'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_API, 'Name' => $this->Translate('Web request'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_TO_CLIENT_MODE, 'Name' => $this->Translate('Switch from AP to client mode'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_FWUPDATE, 'Name' => $this->Translate('Firmware update'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_WEATHER_FAIL, 'Name' => $this->Translate('Weather call failed for more than 24 hours'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_NETWORK_FAIL, 'Name' => $this->Translate('Network failed for too many times'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_NTP_SYNC, 'Name' => $this->Translate('Reboot due to first-time NTP sync'), 'Farbe' => -1],
-            ['Wert' => self::$REBOOT_CAUSE_POWERON, 'Name' => $this->Translate('Power on'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.RebootCause', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.Current', VARIABLETYPE_INTEGER, ' mA', 0, 0, 0, 0, '', [], $reInstall);
-
-        $associations = [
-            ['Wert' => self::$PROGRAM_DAY_RESTRICTION_NONE, 'Name' => $this->Translate('none'), 'Farbe' => -1],
-            ['Wert' => self::$PROGRAM_DAY_RESTRICTION_ODD, 'Name' => $this->Translate('odd'), 'Farbe' => -1],
-            ['Wert' => self::$PROGRAM_DAY_RESTRICTION_EVEN, 'Name' => $this->Translate('even'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.ProgramDayRestriction', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$PROGRAM_SCHEDULE_TYPE_WEEKDAY, 'Name' => $this->Translate('weekday'), 'Farbe' => -1],
-            ['Wert' => self::$PROGRAM_SCHEDULE_TYPE_INTERVAL, 'Name' => $this->Translate('Interval'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.ProgramScheduleType', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$PROGRAM_STARTTIME_TYPE_REPEATING, 'Name' => $this->Translate('repeating'), 'Farbe' => -1],
-            ['Wert' => self::$PROGRAM_STARTTIME_TYPE_FIXED, 'Name' => $this->Translate('fixed'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.ProgramStarttimeType', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$LOG_GROUPBY_NONE, 'Name' => $this->Translate('None'), 'Farbe' => -1],
-            ['Wert' => self::$LOG_GROUPBY_DATE, 'Name' => $this->Translate('Date'), 'Farbe' => -1],
-            ['Wert' => self::$LOG_GROUPBY_SID, 'Name' => $this->Translate('Station ID'), 'Farbe' => -1],
-            ['Wert' => self::$LOG_GROUPBY_SNAME, 'Name' => $this->Translate('Station name'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.SummaryGroupBy', VARIABLETYPE_INTEGER, '', 0, 0, 0, 1, '', $associations, $reInstall);
-        $associations = [
-            ['Wert' => 0, 'Name' => $this->Translate('today only'), 'Farbe' => -1],
-            ['Wert' => 1, 'Name' => '%d', 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('OpenSprinkler.SummaryDays', VARIABLETYPE_INTEGER, '', 0, 90, 1, 0, 'Hourglass', $associations, $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.IrrigationDurationHours', VARIABLETYPE_INTEGER, ' h', 0, 18, 1, 0, 'Hourglass', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.IrrigationDurationMinutes', VARIABLETYPE_INTEGER, ' m', 0, 59, 1, 0, 'Hourglass', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.IrrigationDurationSeconds', VARIABLETYPE_INTEGER, ' s', 0, 59, 1, 0, 'Hourglass', [], $reInstall);
-
-        $this->CreateVarProfile('OpenSprinkler.WaterFlowrate', VARIABLETYPE_FLOAT, ' l/min', 0, 100, 0.1, 2, '', [], $reInstall);
-        $this->CreateVarProfile('OpenSprinkler.WaterFlowmeter', VARIABLETYPE_FLOAT, ' l', 0, 0, 0, 1, 'Gauge', [], $reInstall);
+    // modulspezifische Darstellung; null = keine eigene Regel (Legacy-Profil)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 
     private function Group2String($grp)
