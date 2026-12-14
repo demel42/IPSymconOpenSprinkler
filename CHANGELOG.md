@@ -1,5 +1,8 @@
 # Versions-Historie
 
+- 1.13.3 @ 14.12.2026 11:25
+  - Änderung: „freier Arbeitsspeicher“ und „freier Speicherplatz“ (Darstellung) abgestuft in KB, MB bzw. GB
+
 - 1.13.2 @ 13.12.2026 15:51
   - Änderung: Variablen, die eine Aktion haben können, behalten ihre bedienbare Darstellung, auch wenn die Aktion gerade abgeschaltet ist (die Kachel zeigt dann nur den Wert); betrifft „Manueller Start eines Kreises“ und dessen Laufzeit, „Schwellenwert der Überwachung des Wasserdurchfluss“ und „Bewässerungsniveau“
   - update submodule CommonStubs

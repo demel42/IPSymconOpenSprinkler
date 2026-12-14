@@ -704,6 +704,44 @@ trait OpenSprinklerLocalLib
                     'PRESENTATION' => VARIABLE_PRESENTATION_DURATION,
                     'FORMAT'       => 2,
                 ];
+            case 'OpenSprinkler.KB':
+                // Wert in KB, ab 1024 KB als MB, ab 1024 MB als GB
+                $intervals = [];
+                $tiers = [
+                    ['min' => 0, 'max' => 1, 'factor' => 1, 'suffix' => ' KB', 'digits' => 2],
+                    ['min' => 1, 'max' => 1024, 'factor' => 1, 'suffix' => ' KB', 'digits' => 1],
+                    ['min' => 1024, 'max' => 1024 * 1024, 'factor' => 1024, 'suffix' => ' MB', 'digits' => 1],
+                    ['min' => 1024 * 1024, 'max' => 1e12, 'factor' => 1024 * 1024, 'suffix' => ' GB', 'digits' => 1],
+                ];
+                foreach ($tiers as $tier) {
+                    $intervals[] = [
+                        // Grenzen sind inklusiv: Ende knapp unter dem Beginn der nächsten Stufe
+                        'IntervalMinValue'   => (float) $tier['min'],
+                        'IntervalMaxValue'   => $tier['max'] == 1e12 ? 1e12 : $tier['max'] - 0.000001,
+                        'ConstantActive'     => false,
+                        'ConstantValue'      => '',
+                        'ConversionFactor'   => $tier['factor'],
+                        'PrefixActive'       => false,
+                        'PrefixValue'        => '',
+                        'SuffixActive'       => true,
+                        'SuffixValue'        => $tier['suffix'],
+                        'DigitsActive'       => true,
+                        'DigitsValue'        => $tier['digits'],
+                        'IconActive'         => false,
+                        'IconValue'          => '',
+                        'ColorActive'        => false,
+                        'ColorValue'         => -1,
+                        'ContentColorActive' => false,
+                        'ContentColorValue'  => -1,
+                    ];
+                }
+                return [
+                    'PRESENTATION'     => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+                    'SUFFIX'           => ' KB',
+                    'DIGITS'           => 1,
+                    'INTERVALS_ACTIVE' => true,
+                    'INTERVALS'        => json_encode($intervals),
+                ];
             default:
                 $def = $this->ModuleVarProfile($profile);
                 break;
