@@ -1,5 +1,12 @@
 # Versions-Historie
 
+- 1.13.5 @ 15.12.2026 14:20
+  - Änderung: bei gewählten Darstellungen werden keine Variablenprofile mehr angelegt und die Profile der Instanz (Auswahl der Kreise/Programme, Aktionen) nicht mehr gepflegt; vorhandene Profile bleiben erhalten
+  - Neu: bei Darstellungen im Experten-Bereich „Nicht mehr benutzte Variablenprofile löschen“ (mit Rückfrage) statt „Variablenprofile erneut einrichten“
+  - update submodule CommonStubs
+    - Schaltfläche „Variablenprofile erneut einrichten“ bzw. „nicht mehr benutzte löschen“ (`DeleteVarProfiles()`)
+    - fehlendes Profil beim Rückfall auf Variablenprofile nachlegen
+
 - 1.13.4 @ 15.12.2026 13:09
   - Änderung: bei gewählten Darstellungen erhalten auch die Variablen mit Standardprofilen eine Darstellung (Schalter, Zeitpunkte, Übersichten); Farben als Hintergrundfarbe wie im Profil; Voreinstellung bei neu angelegten Instanzen: Darstellungen
   - update submodule CommonStubs

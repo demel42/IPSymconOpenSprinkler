@@ -623,13 +623,10 @@ trait OpenSprinklerLocalLib
         return $def;
     }
 
-    private function InstallVarProfiles(bool $reInstall = false)
+    // Namen der eigenen (statischen) Variablenprofile
+    private function ModuleVarProfileNames()
     {
-        if ($reInstall) {
-            $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
-        }
-
-        $idents = [
+        return [
             'OpenSprinkler.SensorState',
             'OpenSprinkler.StationState',
             'OpenSprinkler.ProgramStart',
@@ -664,10 +661,83 @@ trait OpenSprinklerLocalLib
             'OpenSprinkler.WaterFlowrate',
             'OpenSprinkler.WaterFlowmeter',
         ];
+    }
+
+    private function InstallVarProfiles(bool $reInstall = false)
+    {
+        if ($reInstall) {
+            $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
+        }
+
+        $idents = $this->ModuleVarProfileNames();
         foreach ($idents as $ident) {
             $def = $this->ModuleVarProfile($ident);
             $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
         }
+    }
+
+    // Namen der Variablenprofile je Instanz
+    private function InstanceVarProfileNames()
+    {
+        return [
+            $this->VarProf_Stations,
+            $this->VarProf_Programs,
+            $this->VarProf_PauseQueueAction,
+            $this->VarProf_StationStartManually,
+        ];
+    }
+
+    // Variablenprofile je Instanz (Auswahl der Bewässerungskreise und Programme, Aktionen); nur ohne Darstellungen
+    private function InstallInstanceVarProfiles()
+    {
+        $this->CreateVarProfile($this->VarProf_Stations, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => '-']], false);
+        $this->CreateVarProfile($this->VarProf_Programs, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => '-']], false);
+        $this->CreateVarProfile($this->VarProf_PauseQueueAction, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => $this->Translate('Set')]], false);
+        $this->CreateVarProfile($this->VarProf_StationStartManually, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => $this->Translate('Set')]], false);
+    }
+
+    // Auswahl der Bewässerungskreise: [['Value' => …, 'Name' => …], …]
+    private function StationSelectionAssociations()
+    {
+        $associations = [
+            [
+                'Value' => 0,
+                'Name'  => '-'
+            ],
+        ];
+        $station_infos = (array) @json_decode($this->ReadAttributeString('station_infos'), true);
+        foreach ($station_infos as $info) {
+            if ($info['use'] == false || $info['master_id'] != 0) {
+                continue;
+            }
+            $associations[] = [
+                'Value' => $info['sid'] + 1,
+                'Name'  => $info['name'],
+            ];
+        }
+        return $associations;
+    }
+
+    // Auswahl der Programme: [['Value' => …, 'Name' => …], …]
+    private function ProgramSelectionAssociations()
+    {
+        $associations = [
+            [
+                'Value' => 0,
+                'Name'  => '-'
+            ],
+        ];
+        $program_infos = (array) @json_decode($this->ReadAttributeString('program_infos'), true);
+        foreach ($program_infos as $info) {
+            if ($info['use'] == false) {
+                continue;
+            }
+            $associations[] = [
+                'Value' => $info['pid'] + 1,
+                'Name'  => $info['name'],
+            ];
+        }
+        return $associations;
     }
 
     // modulspezifische Darstellung; null = keine eigene Regel (Legacy-Profil)
@@ -676,8 +746,19 @@ trait OpenSprinklerLocalLib
         switch ($profile) {
             case $this->VarProf_Stations:
             case $this->VarProf_Programs:
-                // Profil je Instanz, Zuordnungen (Namen) zur Laufzeit gepflegt
-                $def = $this->GetVarProfileDef($profile);
+                // Auswahl je Instanz, Namen aus den Daten des Geräts (nicht aus dem Profil der Instanz)
+                if ($profile == $this->VarProf_Stations) {
+                    $associations = $this->StationSelectionAssociations();
+                } else {
+                    $associations = $this->ProgramSelectionAssociations();
+                }
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'associations' => [],
+                ];
+                foreach ($associations as $a) {
+                    $def['associations'][] = ['Wert' => $a['Value'], 'Name' => $a['Name'], 'Farbe' => -1];
+                }
                 break;
             case $this->VarProf_PauseQueueAction:
                 // im Profil nur die gerade mögliche Option, als Darstellung beide

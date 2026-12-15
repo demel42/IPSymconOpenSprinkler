@@ -1,10 +1,6 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile__": "OpenSprinkler.ControllerState",
-			"enabled": "aktiviert",
-			"disabled": "deaktiviert",
-
 			"__variableprofile__": "OpenSprinkler.SensorState",
 			"triggered": "ausgelöst",
 

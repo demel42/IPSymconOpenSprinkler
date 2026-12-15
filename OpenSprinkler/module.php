@@ -116,13 +116,6 @@ class OpenSprinkler extends IPSModule
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
-        $this->InstallVarProfiles(false);
-
-        $this->CreateVarProfile($this->VarProf_Stations, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => '-']], false);
-        $this->CreateVarProfile($this->VarProf_Programs, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => '-']], false);
-        $this->CreateVarProfile($this->VarProf_PauseQueueAction, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => $this->Translate('Set')]], false);
-        $this->CreateVarProfile($this->VarProf_StationStartManually, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => $this->Translate('Set')]], false);
-
         $this->RegisterTimer('QueryStatus', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "QueryStatus", "");');
         $this->RegisterTimer('SendVariables', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "SendVariables", "");');
         $this->RegisterTimer('BackupConfig', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "BackupConfig", "");');
@@ -190,6 +183,12 @@ class OpenSprinkler extends IPSModule
     public function ApplyChanges()
     {
         parent::ApplyChanges();
+
+        // Variablenprofile (auch die der Instanz) nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+            $this->InstallInstanceVarProfiles();
+        }
 
         $propertyNames = [
             'summary_scriptID',
@@ -5044,6 +5043,10 @@ class OpenSprinkler extends IPSModule
 
     private function UpdateVarProfileAssociations(string $ident, ?array $associations = null)
     {
+        // bei Darstellungen werden die Profile der Instanz nicht gepflegt
+        if ($this->UsePresentation() || IPS_VariableProfileExists($ident) == false) {
+            return;
+        }
         $varProfile = IPS_GetVariableProfile($ident);
         $old_associations = $varProfile['Associations'];
         foreach ($old_associations as $old_a) {
@@ -5068,44 +5071,14 @@ class OpenSprinkler extends IPSModule
 
     private function SetupStationSelection()
     {
-        $associations = [
-            [
-                'Value' => 0,
-                'Name'  => '-'
-            ],
-        ];
-        $station_infos = (array) @json_decode($this->ReadAttributeString('station_infos'), true);
-        foreach ($station_infos as $info) {
-            if ($info['use'] == false || $info['master_id'] != 0) {
-                continue;
-            }
-            $associations[] = [
-                'Value' => $info['sid'] + 1,
-                'Name'  => $info['name'],
-            ];
-        }
+        $associations = $this->StationSelectionAssociations();
         $this->UpdateVarProfileAssociations($this->VarProf_Stations, $associations);
         $this->RefreshVariablePresentation('StationSelection', $this->VarProf_Stations);
     }
 
     private function SetupProgramSelection()
     {
-        $associations = [
-            [
-                'Value' => 0,
-                'Name'  => '-'
-            ],
-        ];
-        $program_infos = (array) @json_decode($this->ReadAttributeString('program_infos'), true);
-        foreach ($program_infos as $info) {
-            if ($info['use'] == false) {
-                continue;
-            }
-            $associations[] = [
-                'Value' => $info['pid'] + 1,
-                'Name'  => $info['name'],
-            ];
-        }
+        $associations = $this->ProgramSelectionAssociations();
         $this->UpdateVarProfileAssociations($this->VarProf_Programs, $associations);
         $this->RefreshVariablePresentation('ProgramSelection', $this->VarProf_Programs);
     }
