@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 1.13.4 @ 15.12.2026 13:09
+  - Änderung: bei gewählten Darstellungen erhalten auch die Variablen mit Standardprofilen eine Darstellung (Schalter, Zeitpunkte, Übersichten); Farben als Hintergrundfarbe wie im Profil; Voreinstellung bei neu angelegten Instanzen: Darstellungen
+  - update submodule CommonStubs
+    - `IsNewInstance()`; Darstellungen bei neuen Instanzen voreingestellt
+    - Farben als Hintergrundfarbe wie im Profil
+    - Zuordnung der Standardprofile zu Darstellungen (`StandardProfile2Presentation()`)
+    - `ApiCallCollect()`: wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+
 - 1.13.3 @ 14.12.2026 11:25
   - Änderung: „freier Arbeitsspeicher“ und „freier Speicherplatz“ (Darstellung) abgestuft in KB, MB bzw. GB
 

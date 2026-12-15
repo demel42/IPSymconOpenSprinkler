@@ -259,7 +259,7 @@ class OpenSprinkler extends IPSModule
         $vpos = 1;
         $u = $this->Use4Ident('ControllerEnabled');
         $e = $this->Enable4Ident('ControllerEnabled');
-        $this->MaintainVariable('ControllerEnabled', $this->Translate('Controller is enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('ControllerEnabled', $this->Translate('Controller is enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('ControllerEnabled', $e);
         }
@@ -267,12 +267,12 @@ class OpenSprinkler extends IPSModule
         $vpos = 10;
 
         $u = $this->Use4Ident('DeviceTime');
-        $this->MaintainVariable('DeviceTime', $this->Translate('Device time'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('DeviceTime', $this->Translate('Device time'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
 
-        $this->MaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
 
         $u = $this->Use4Ident('LastRebootTstamp');
-        $this->MaintainVariable('LastRebootTstamp', $this->Translate('Timestamp of last reboot'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('LastRebootTstamp', $this->Translate('Timestamp of last reboot'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
         $u = $this->Use4Ident('LastRebootCause');
         $this->CommonMaintainVariable('LastRebootCause', $this->Translate('Cause of last reboot'), VARIABLETYPE_INTEGER, 'OpenSprinkler.RebootCause', $vpos++, $u);
 
@@ -287,7 +287,7 @@ class OpenSprinkler extends IPSModule
 
         $vpos = 30;
         $u = $this->Use4Ident('WeatherQueryTstamp');
-        $this->MaintainVariable('WeatherQueryTstamp', $this->Translate('Timestamp of last weather information'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('WeatherQueryTstamp', $this->Translate('Timestamp of last weather information'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
         $u = $this->Use4Ident('WeatherQueryStatus');
         $this->CommonMaintainVariable('WeatherQueryStatus', $this->Translate('Status of last weather query'), VARIABLETYPE_INTEGER, 'OpenSprinkler.WeatherQueryStatus', $vpos++, $u);
 
@@ -339,7 +339,7 @@ class OpenSprinkler extends IPSModule
         $vpos = 151;
         $u = $this->Use4Ident('Summary');
         $e = $this->Enable4Ident('Summary');
-        $this->MaintainVariable('Summary', $this->Translate('Summary of irrigation'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, $u);
+        $this->CommonMaintainVariable('Summary', $this->Translate('Summary of irrigation'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, $u);
         $this->CommonMaintainVariable('SummaryDays', $this->Translate('Number of previous days in summary'), VARIABLETYPE_INTEGER, 'OpenSprinkler.SummaryDays', $vpos++, $u, $e);
         $this->CommonMaintainVariable('SummaryGroupBy', $this->Translate('Group by of summary'), VARIABLETYPE_INTEGER, 'OpenSprinkler.SummaryGroupBy', $vpos++, $u, $e);
         if ($u) {
@@ -360,7 +360,7 @@ class OpenSprinkler extends IPSModule
         $vpos = 301;
         $u = $this->Use4Ident('RainDelay');
         $e = $this->Enable4Ident('RainDelay');
-        $this->MaintainVariable('RainDelayUntil', $this->Translate('Rain delay until'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('RainDelayUntil', $this->Translate('Rain delay until'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
 
         if ($duration_parts_separate_vars) {
             $this->CommonMaintainVariable('RainDelayDays', $this->Translate('Rain delay duration in days'), VARIABLETYPE_INTEGER, 'OpenSprinkler.RainDelayDays', $vpos++, $u, $e);
@@ -397,7 +397,7 @@ class OpenSprinkler extends IPSModule
         $vpos = 701;
         $u = $this->Use4Ident('PauseQueue');
         $e = $this->Enable4Ident('PauseQueue');
-        $this->MaintainVariable('PauseQueueUntil', $this->Translate('Pause queue until'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('PauseQueueUntil', $this->Translate('Pause queue until'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
 
         if ($duration_parts_separate_vars) {
             $this->CommonMaintainVariable('PauseQueueHours', $this->Translate('Pause queue duration in hours'), VARIABLETYPE_INTEGER, 'OpenSprinkler.PauseQueueHours', $vpos++, $u, $e);
@@ -441,28 +441,28 @@ class OpenSprinkler extends IPSModule
 
         $u = $this->Use4Ident('StationDisabled');
         $e = $this->Enable4Ident('StationDisabled');
-        $this->MaintainVariable('StationDisabled', $this->Translate('Station is disabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('StationDisabled', $this->Translate('Station is disabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('StationDisabled', $e);
         }
 
         $u = $this->Use4Ident('StationIgnoreRain');
         $e = $this->Enable4Ident('StationIgnoreRain');
-        $this->MaintainVariable('StationIgnoreRain', $this->Translate('Station ignores rain delay'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('StationIgnoreRain', $this->Translate('Station ignores rain delay'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('StationIgnoreRain', $e);
         }
 
         $u = $this->Use4Ident('StationIgnoreSensor1');
         $e = $this->Enable4Ident('StationIgnoreSensor1');
-        $this->MaintainVariable('StationIgnoreSensor1', $this->Translate('Station ignores sensor 1'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('StationIgnoreSensor1', $this->Translate('Station ignores sensor 1'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('StationIgnoreSensor1', $e);
         }
 
         $u = $this->Use4Ident('StationIgnoreSensor2');
         $e = $this->Enable4Ident('StationIgnoreSensor2');
-        $this->MaintainVariable('StationIgnoreSensor2', $this->Translate('Station ignores sensor 2'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('StationIgnoreSensor2', $this->Translate('Station ignores sensor 2'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('StationIgnoreSensor2', $e);
         }
@@ -470,13 +470,13 @@ class OpenSprinkler extends IPSModule
         $u = $this->Use4Ident('StationTimeLeft');
         $this->CommonMaintainVariable('StationTimeLeft', $this->Translate('Time left'), VARIABLETYPE_INTEGER, 'OpenSprinkler.Duration', $vpos++, $u);
         $u = $this->Use4Ident('StationLastRun');
-        $this->MaintainVariable('StationLastRun', $this->Translate('Last run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('StationLastRun', $this->Translate('Last run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
         $u = $this->Use4Ident('StationLastDuration');
         $this->CommonMaintainVariable('StationLastDuration', $this->Translate('Duration of last run'), VARIABLETYPE_INTEGER, 'OpenSprinkler.Duration', $vpos++, $u);
         $u = $this->Use4Ident('StationWaterUsage');
         $this->CommonMaintainVariable('StationWaterUsage', $this->Translate('Water usage of last run'), VARIABLETYPE_FLOAT, 'OpenSprinkler.WaterFlowmeter', $vpos++, $u);
         $u = $this->Use4Ident('StationNextRun');
-        $this->MaintainVariable('StationNextRun', $this->Translate('Next run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+        $this->CommonMaintainVariable('StationNextRun', $this->Translate('Next run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
         $u = $this->Use4Ident('StationNextDuration');
         $this->CommonMaintainVariable('StationNextDuration', $this->Translate('Duration of next run'), VARIABLETYPE_INTEGER, 'OpenSprinkler.Duration', $vpos++, $u);
 
@@ -535,7 +535,7 @@ class OpenSprinkler extends IPSModule
         $this->MaintainVariable('StationLast', $this->Translate('Station last running'), VARIABLETYPE_STRING, '', $vpos++, $u);
 
         $u = $this->Use4Ident('StationSummary');
-        $this->MaintainVariable('StationSummary', $this->Translate('Summary of irrigation'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, $u);
+        $this->CommonMaintainVariable('StationSummary', $this->Translate('Summary of irrigation'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, $u);
 
         // 1001..8299: Stations (max 72)
         for ($station_n = 0; $station_n < count($station_list); $station_n++) {
@@ -564,7 +564,7 @@ class OpenSprinkler extends IPSModule
 
             // letzter Bewässerungszyklus
             $u = $station_entry['use'] && $this->Use4Ident('StationLastRun', $station_n);
-            $this->MaintainVariable('StationLastRun' . $post, $s . $this->Translate('Last run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+            $this->CommonMaintainVariable('StationLastRun' . $post, $s . $this->Translate('Last run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
             $varList[] = 'StationLastRun' . $post;
             $u = $station_entry['use'] && $this->Use4Ident('StationLastDuration', $station_n);
             $this->CommonMaintainVariable('StationLastDuration' . $post, $s . $this->Translate('Duration of last run'), VARIABLETYPE_INTEGER, 'OpenSprinkler.Duration', $vpos++, $u);
@@ -575,7 +575,7 @@ class OpenSprinkler extends IPSModule
 
             // nächster Bewässerungszyklus
             $u = $station_entry['use'] && $this->Use4Ident('StationNextRun', $station_n);
-            $this->MaintainVariable('StationNextRun' . $post, $s . $this->Translate('Next run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
+            $this->CommonMaintainVariable('StationNextRun' . $post, $s . $this->Translate('Next run'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, $u);
             $varList[] = 'StationNextRun' . $post;
             $u = $station_entry['use'] && $this->Use4Ident('StationNextDuration', $station_n);
             $this->CommonMaintainVariable('StationNextDuration' . $post, $s . $this->Translate('Duration of next run'), VARIABLETYPE_INTEGER, 'OpenSprinkler.Duration', $vpos++, $u);
@@ -620,13 +620,13 @@ class OpenSprinkler extends IPSModule
         }
         $u = $this->Use4Ident('ProgramEnabled');
         $e = $this->Enable4Ident('ProgramEnabled');
-        $this->MaintainVariable('ProgramEnabled', $this->Translate('Program is enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('ProgramEnabled', $this->Translate('Program is enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('ProgramEnabled', $e);
         }
         $u = $this->Use4Ident('ProgramWeatherAdjust');
         $e = $this->Enable4Ident('ProgramWeatherAdjust');
-        $this->MaintainVariable('ProgramWeatherAdjust', $this->Translate('Program with weather adjustments'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u);
+        $this->CommonMaintainVariable('ProgramWeatherAdjust', $this->Translate('Program with weather adjustments'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $u, true);
         if ($u) {
             $this->MaintainAction('ProgramWeatherAdjust', $e);
         }
