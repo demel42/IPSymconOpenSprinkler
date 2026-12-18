@@ -1,4 +1,4 @@
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -27,7 +27,7 @@ Ein als *RemoteController* betriebener *OpenSprinkler* wird auch unterstützt, h
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 6.0
+- IP-Symcon ab Version 8.0
 - eingerichteter OpenSprinkler-Controller mit einer Firmware-Version 2.2.3 und später
 
 ## 3. Installation
@@ -117,6 +117,9 @@ Geheimnisse (Passwort-Hash in den Abrufen, Token und Passwörter der Controller-
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
+| Modul-Informationen, Ressourcenverbrauch | Experten-Bereich: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
+
+Im Panel _Protokollierung und Debug_ lassen sich Geheimnisse (Token, Passwörter, Schlüssel), die im Debug normalerweise maskiert erscheinen, für eine einstellbare Zeit im Klartext anzeigen; der Experten-Bereich enthält Modul-Informationen und Ressourcenverbrauch.
 
 ### Variablenprofile
 
