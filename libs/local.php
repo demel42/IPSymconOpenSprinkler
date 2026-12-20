@@ -149,7 +149,7 @@ trait OpenSprinklerLocalLib
     public static $LOG_GROUPBY_SNAME = 3;
 
     // Definition der eigenen (statischen) Variablenprofile; false, wenn unbekannt
-    private function ModuleVarProfile(string $ident)
+    private function ModuleVarProfile(string $ident): false|array
     {
         switch ($ident) {
             case 'OpenSprinkler.SensorState':
@@ -624,7 +624,7 @@ trait OpenSprinklerLocalLib
     }
 
     // Namen der eigenen (statischen) Variablenprofile
-    private function ModuleVarProfileNames()
+    private function ModuleVarProfileNames(): array
     {
         return [
             'OpenSprinkler.SensorState',
@@ -663,7 +663,7 @@ trait OpenSprinklerLocalLib
         ];
     }
 
-    private function InstallVarProfiles(bool $reInstall = false)
+    private function InstallVarProfiles(bool $reInstall = false): void
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
@@ -677,7 +677,7 @@ trait OpenSprinklerLocalLib
     }
 
     // Namen der Variablenprofile je Instanz
-    private function InstanceVarProfileNames()
+    private function InstanceVarProfileNames(): array
     {
         return [
             $this->VarProf_Stations,
@@ -688,7 +688,7 @@ trait OpenSprinklerLocalLib
     }
 
     // Variablenprofile je Instanz (Auswahl der Bewässerungskreise und Programme, Aktionen); nur ohne Darstellungen
-    private function InstallInstanceVarProfiles()
+    private function InstallInstanceVarProfiles(): void
     {
         $this->CreateVarProfile($this->VarProf_Stations, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => '-']], false);
         $this->CreateVarProfile($this->VarProf_Programs, VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', [['Wert' => 0, 'Name' => '-']], false);
@@ -845,7 +845,7 @@ trait OpenSprinklerLocalLib
         return $ret;
     }
 
-    private function SensorTypeMapping()
+    private function SensorTypeMapping(): array
     {
         return [
             self::$SENSOR_TYPE_NONE           => 'None',
@@ -867,7 +867,7 @@ trait OpenSprinklerLocalLib
         return $s;
     }
 
-    private function SensorOptionMapping()
+    private function SensorOptionMapping(): array
     {
         return [
             self::$SENSOR_OPTION_NORMALLY_OPEN  => 'normally open',
@@ -886,7 +886,7 @@ trait OpenSprinklerLocalLib
         return $s;
     }
 
-    private function WeatherMethodMapping()
+    private function WeatherMethodMapping(): array
     {
         return [
             self::$WEATHER_METHOD_MANUAL       => 'Manual operation',
@@ -908,7 +908,7 @@ trait OpenSprinklerLocalLib
         return $s;
     }
 
-    private function ProgramDayRestrictionMapping()
+    private function ProgramDayRestrictionMapping(): array
     {
         return [
             self::$PROGRAM_DAY_RESTRICTION_NONE => 'none',
@@ -930,7 +930,7 @@ trait OpenSprinklerLocalLib
 
     private function ProgramDayAsOptions()
     {
-        $maps = $this->ProgramDayMapping();
+        $maps = $this->ProgramDayRestrictionMapping();
         $opts = [];
         foreach ($maps as $u => $e) {
             $opts[] = [
@@ -941,7 +941,7 @@ trait OpenSprinklerLocalLib
         return $opts;
     }
 
-    private function ProgramScheduleTypeMapping()
+    private function ProgramScheduleTypeMapping(): array
     {
         return [
             self::$PROGRAM_SCHEDULE_TYPE_WEEKDAY  => 'weekday',
@@ -973,7 +973,7 @@ trait OpenSprinklerLocalLib
         return $opts;
     }
 
-    private function ProgramStarttimeTypeMapping()
+    private function ProgramStarttimeTypeMapping(): array
     {
         return [
             self::$PROGRAM_STARTTIME_TYPE_REPEATING => 'repeating',
@@ -1005,7 +1005,7 @@ trait OpenSprinklerLocalLib
         return $opts;
     }
 
-    private function LogGroupByMapping()
+    private function LogGroupByMapping(): array
     {
         return [
             self::$LOG_GROUPBY_NONE    => 'None',
@@ -1028,7 +1028,7 @@ trait OpenSprinklerLocalLib
         return $opts;
     }
 
-    private function WeatherReasonMapping()
+    private function WeatherReasonMapping(): array
     {
         return [
             self::$WEATHER_REASON_OK             => 'last update successful',
@@ -1057,7 +1057,7 @@ trait OpenSprinklerLocalLib
         return $s;
     }
 
-    private function WeatherStatusMapping()
+    private function WeatherStatusMapping(): array
     {
         return [
             self::$WEATHER_STATUS_OK                            => 'Ok',

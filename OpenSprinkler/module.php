@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class OpenSprinkler extends IPSModule
+class OpenSprinkler extends IPSModuleStrict
 {
     use OpenSprinkler\StubsCommonLib;
     use OpenSprinklerLocalLib;
@@ -30,7 +30,7 @@ class OpenSprinkler extends IPSModule
 
     private $SemaphoreID;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -48,7 +48,7 @@ class OpenSprinkler extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -121,11 +121,14 @@ class OpenSprinkler extends IPSModule
         $this->RegisterTimer('BackupConfig', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "BackupConfig", "");');
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
-
-        $this->ConnectParent('{C6D2AEB3-6E1F-4B2E-8E69-3A1A00246850}');
     }
 
-    public function Destroy()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{C6D2AEB3-6E1F-4B2E-8E69-3A1A00246850}"]}';
+    }
+
+    public function Destroy(): void
     {
         if (IPS_InstanceExists($this->InstanceID) == false) {
             $idents = [
@@ -143,7 +146,7 @@ class OpenSprinkler extends IPSModule
         parent::Destroy();
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -155,7 +158,7 @@ class OpenSprinkler extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($timestamp, $senderID, $message, $data)
+    public function MessageSink(int $timestamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
@@ -173,7 +176,7 @@ class OpenSprinkler extends IPSModule
         }
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -192,7 +195,7 @@ class OpenSprinkler extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -1562,7 +1565,7 @@ class OpenSprinkler extends IPSModule
         return $formActions;
     }
 
-    private function SetQueryInterval(?int $sec = null)
+    private function SetQueryInterval(?int $sec = null): void
     {
         if (is_null($sec)) {
             $sec = $this->ReadPropertyInteger('query_interval');
@@ -1570,7 +1573,7 @@ class OpenSprinkler extends IPSModule
         $this->MaintainTimer('QueryStatus', $sec * 1000);
     }
 
-    private function SetSendInterval(?int $sec = null)
+    private function SetSendInterval(?int $sec = null): void
     {
         if (is_null($sec)) {
             $sec = $this->ReadPropertyInteger('send_interval');
@@ -1590,7 +1593,7 @@ class OpenSprinkler extends IPSModule
         $this->MaintainTimer('SendVariables', $sec * 1000);
     }
 
-    private function SetBackupInterval()
+    private function SetBackupInterval(): void
     {
         $path = $this->GetBackupPath();
         if ($path == false) {
@@ -1608,7 +1611,7 @@ class OpenSprinkler extends IPSModule
         $this->MaintainTimer('BackupConfig', $sec * 1000);
     }
 
-    private function WateringLevelChangeable()
+    private function WateringLevelChangeable(): bool
     {
         $controller_infos = (array) @json_decode($this->ReadAttributeString('controller_infos'), true);
         $weather_method = $this->GetArrayElem($controller_infos, 'weather_method', self::$WEATHER_METHOD_MANUAL);
@@ -1625,7 +1628,7 @@ class OpenSprinkler extends IPSModule
         return $tstamp;
     }
 
-    private function ConvertPulses2Volume($count)
+    private function ConvertPulses2Volume($count): int|float
     {
         $controller_infos = (array) @json_decode($this->ReadAttributeString('controller_infos'), true);
         $pulse_volume = $this->GetArrayElem($controller_infos, 'pulse_volume', 0);
@@ -1646,7 +1649,7 @@ class OpenSprinkler extends IPSModule
         return false;
     }
 
-    private function SetCurRun($run)
+    private function SetCurRun($run): void
     {
         $cur_runs = (array) @json_decode($this->ReadAttributeString('cur_runs'), true);
         // $this->SendDebug(__FUNCTION__, 'cur_runs=' . print_r($cur_runs, true), 0);
@@ -1692,7 +1695,7 @@ class OpenSprinkler extends IPSModule
         }
     }
 
-    private function DelCurRun($sid)
+    private function DelCurRun($sid): void
     {
         $cur_runs = (array) @json_decode($this->ReadAttributeString('cur_runs'), true);
         // $this->SendDebug(__FUNCTION__, 'cur_runs=' . print_r($cur_runs, true), 0);
@@ -1712,19 +1715,19 @@ class OpenSprinkler extends IPSModule
         }
     }
 
-    private function DecodeDaterange($date)
+    private function DecodeDaterange($date): array
     {
         $month = (($date & ($date & ~0b11111)) >> 5);
         $day = ($date & 0b11111);
         return ['month' => $month, 'day' => $day];
     }
 
-    private function EncodeDaterange($month, $day)
+    private function EncodeDaterange($month, $day): int|float
     {
         return ($month << 5) + $day;
     }
 
-    private function CheckDailyValues()
+    private function CheckDailyValues(): void
     {
         $ts_today = strtotime(date('d.m.Y', time()));
         $ts_watch = $this->ReadAttributeInteger('daily_reference');
@@ -1774,7 +1777,7 @@ class OpenSprinkler extends IPSModule
         $this->WriteAttributeInteger('daily_reference', $ts_today);
     }
 
-    private function QueryStatus()
+    private function QueryStatus(): void
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -2386,7 +2389,7 @@ class OpenSprinkler extends IPSModule
         IPS_SemaphoreLeave($this->SemaphoreID);
     }
 
-    private function SaveInfos($jdata)
+    private function SaveInfos($jdata): void
     {
         $station_list = (array) @json_decode($this->ReadPropertyString('station_list'), true);
         $sensor_list = (array) @json_decode($this->ReadPropertyString('sensor_list'), true);
@@ -2860,7 +2863,6 @@ class OpenSprinkler extends IPSModule
                         [2] => 415
                     )
 
-
              */
 
             $e = [
@@ -2907,7 +2909,7 @@ class OpenSprinkler extends IPSModule
         return $this->bit_test($val[$byte], $bit);
     }
 
-    private function RetriveConfiguration()
+    private function RetriveConfiguration(): void
     {
         if (IPS_SemaphoreEnter($this->SemaphoreID, self::$semaphoreTM) == false) {
             $this->SendDebug(__FUNCTION__, 'unable to lock sempahore ' . $this->SemaphoreID, 0);
@@ -3210,32 +3212,32 @@ class OpenSprinkler extends IPSModule
         IPS_SemaphoreLeave($this->SemaphoreID);
     }
 
-    public function ReceiveData($data)
+    public function ReceiveData(string $data): string
     {
         $this->SendDebug(__FUNCTION__, 'data=' . $data, 0);
 
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return '';
         }
 
         $mqtt_topic = $this->ReadPropertyString('mqtt_topic');
         if ($mqtt_topic == '') {
             $this->SendDebug(__FUNCTION__, 'no mqtt_topic configured => skip', 0);
-            return;
+            return '';
         }
 
-        $jdata = json_decode($data, true);
+        $jdata = $this->DataFlowDecode($data);
         $topic = isset($jdata['Topic']) ? $jdata['Topic'] : '';
         $_topic = explode('/', $topic);
         $topic_base = $_topic[0];
         if ($topic_base != $mqtt_topic) {
             $this->SendDebug(__FUNCTION__, 'mqtt_topic mismatch => ignore', 0);
-            return;
+            return '';
         }
 
         $topic = substr($topic, strlen($topic_base) + 1);
-        $payload = isset($jdata['Payload']) ? $jdata['Payload'] : '';
+        $payload = (string) ($jdata['Payload'] ?? '');
         switch ($topic) {
             case 'availability':
                 break;
@@ -3258,7 +3260,7 @@ class OpenSprinkler extends IPSModule
 
             if (IPS_SemaphoreEnter($this->SemaphoreID, self::$semaphoreTM) == false) {
                 $this->SendDebug(__FUNCTION__, 'unable to lock sempahore ' . $this->SemaphoreID, 0);
-                return;
+                return '';
             }
 
             $station_list = (array) @json_decode($this->ReadPropertyString('station_list'), true);
@@ -3499,7 +3501,7 @@ class OpenSprinkler extends IPSModule
 
             if (IPS_SemaphoreEnter($this->SemaphoreID, self::$semaphoreTM) == false) {
                 $this->SendDebug(__FUNCTION__, 'unable to lock sempahore ' . $this->SemaphoreID, 0);
-                return;
+                return '';
             }
 
             $fnd = true;
@@ -3521,7 +3523,7 @@ class OpenSprinkler extends IPSModule
 
             if (IPS_SemaphoreEnter($this->SemaphoreID, self::$semaphoreTM) == false) {
                 $this->SendDebug(__FUNCTION__, 'unable to lock sempahore ' . $this->SemaphoreID, 0);
-                return;
+                return '';
             }
 
             $params = [
@@ -3560,7 +3562,7 @@ class OpenSprinkler extends IPSModule
         if (preg_match('#^monitoring$#', $topic, $r)) {
             if (IPS_SemaphoreEnter($this->SemaphoreID, self::$semaphoreTM) == false) {
                 $this->SendDebug(__FUNCTION__, 'unable to lock sempahore ' . $this->SemaphoreID, 0);
-                return;
+                return '';
             }
 
             $params = [
@@ -3636,6 +3638,8 @@ class OpenSprinkler extends IPSModule
         // topic=availability, payload=offline
 
         $this->MaintainStatus(IS_ACTIVE);
+
+        return '';
     }
 
     protected function SendVariables()
@@ -3695,23 +3699,29 @@ class OpenSprinkler extends IPSModule
             'Payload'          => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ];
 
-        $data = json_encode($jdata);
-        $r = $this->SendDataToParent($data);
-        $this->SendDebug(__FUNCTION__, 'SendDataToParent(' . $data . ') => ' . $r, 0);
+        $r = $this->CommonSendDataToParent($jdata);
+        $this->SendDebug(__FUNCTION__, 'SendDataToParent(' . json_encode($jdata) . ') => ' . var_export($r, true), 0);
         return $r;
     }
 
-    public function ForwardData($data)
+    public function ForwardData(string $data): string
+    {
+        return $this->DataFlowEncodeResult($this->ProcessForwardData($data));
+    }
+
+    private function ProcessForwardData(string $data): string
     {
         $this->SendDebug(__FUNCTION__, 'data=' . $data, 0);
 
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return '';
         }
 
-        $jdata = @json_decode($data, true);
+        $jdata = $this->DataFlowDecode($data);
         $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
+
+        return '';
     }
 
     private function LocalRequestAction($ident, $value)
@@ -3744,7 +3754,7 @@ class OpenSprinkler extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -4090,7 +4100,7 @@ class OpenSprinkler extends IPSModule
         return $header;
     }
 
-    private function do_HttpRequest($cmd, $params)
+    private function do_HttpRequest($cmd, $params): false|string|array
     {
         $host = $this->ReadPropertyString('host');
         $use_https = $this->ReadPropertyBoolean('use_https');
@@ -4643,7 +4653,7 @@ class OpenSprinkler extends IPSModule
         return $data !== false;
     }
 
-    private function AdjustVariablenames()
+    private function AdjustVariablenames(): void
     {
         $n_changed = 0;
 
@@ -4693,7 +4703,7 @@ class OpenSprinkler extends IPSModule
     }
 
     // Aktion der Eingabe(n) für die Laufzeit des manuellen Starts (je nach Einstellung eine oder drei Variablen)
-    private function MaintainStartManuallyDurationAction(bool $enable)
+    private function MaintainStartManuallyDurationAction(bool $enable): void
     {
         foreach (['StationStartManuallyHours', 'StationStartManuallyMinutes', 'StationStartManuallySeconds', 'StationStartManuallyDuration'] as $ident) {
             if (@IPS_GetObjectIDByIdent($ident, $this->InstanceID) != false) {
@@ -4702,7 +4712,7 @@ class OpenSprinkler extends IPSModule
         }
     }
 
-    private function SetStationSelection(?int $value = null)
+    private function SetStationSelection(?int $value = null): bool
     {
         $controller_infos = (array) @json_decode($this->ReadAttributeString('controller_infos'), true);
         $station_infos = (array) @json_decode($this->ReadAttributeString('station_infos'), true);
@@ -4891,7 +4901,7 @@ class OpenSprinkler extends IPSModule
         return true;
     }
 
-    private function SetProgramSelection(?int $value = null)
+    private function SetProgramSelection(?int $value = null): bool
     {
         $controller_infos = (array) @json_decode($this->ReadAttributeString('controller_infos'), true);
         $program_infos = (array) @json_decode($this->ReadAttributeString('program_infos'), true);
@@ -4959,7 +4969,7 @@ class OpenSprinkler extends IPSModule
         return true;
     }
 
-    private function SetupRainDelay()
+    private function SetupRainDelay(): void
     {
         $rainDelayUntil = $this->GetValue('RainDelayUntil');
         if ($rainDelayUntil == 0) {
@@ -4977,7 +4987,7 @@ class OpenSprinkler extends IPSModule
         }
     }
 
-    private function SetupPauseQueue()
+    private function SetupPauseQueue(): void
     {
         $pauseQueueUntil = $this->GetValue('PauseQueueUntil');
         if ($pauseQueueUntil == 0) {
@@ -5055,7 +5065,7 @@ class OpenSprinkler extends IPSModule
         $this->UpdateVarProfileAssociations($this->VarProf_StationStartManually, $associations);
     }
 
-    private function UpdateVarProfileAssociations(string $ident, ?array $associations = null)
+    private function UpdateVarProfileAssociations(string $ident, ?array $associations = null): void
     {
         // bei Darstellungen werden die Profile der Instanz nicht gepflegt
         if ($this->UsePresentation() || IPS_VariableProfileExists($ident) == false) {
@@ -5083,21 +5093,21 @@ class OpenSprinkler extends IPSModule
         }
     }
 
-    private function SetupStationSelection()
+    private function SetupStationSelection(): void
     {
         $associations = $this->StationSelectionAssociations();
         $this->UpdateVarProfileAssociations($this->VarProf_Stations, $associations);
         $this->RefreshVariablePresentation('StationSelection', $this->VarProf_Stations);
     }
 
-    private function SetupProgramSelection()
+    private function SetupProgramSelection(): void
     {
         $associations = $this->ProgramSelectionAssociations();
         $this->UpdateVarProfileAssociations($this->VarProf_Programs, $associations);
         $this->RefreshVariablePresentation('ProgramSelection', $this->VarProf_Programs);
     }
 
-    private function GetAllChildenIDs($objID, &$objIDs)
+    private function GetAllChildenIDs($objID, &$objIDs): void
     {
         $cIDs = IPS_GetChildrenIDs($objID);
         if ($cIDs != []) {
@@ -5361,7 +5371,7 @@ class OpenSprinkler extends IPSModule
         return $r;
     }
 
-    private function Notify($message, $severity, $params)
+    private function Notify($message, $severity, $params): void
     {
         $notification_scriptID = $this->ReadPropertyInteger('notification_scriptID');
         if (IPS_ScriptExists($notification_scriptID)) {
@@ -5380,7 +5390,7 @@ class OpenSprinkler extends IPSModule
         return IPS_VariableExists($waterMeterID);
     }
 
-    private function GetWaterMeter()
+    private function GetWaterMeter(): false|float
     {
         $waterMeterID = $this->ReadPropertyInteger('WaterMeterID');
         $waterMeterFactor = $this->ReadPropertyFloat('WaterMeterFactor');
@@ -5393,7 +5403,7 @@ class OpenSprinkler extends IPSModule
         return $water_counter;
     }
 
-    private function GetControllerLog(int $start, int $end)
+    private function GetControllerLog(int $start, int $end): void
     {
         $station_infos = (array) @json_decode($this->ReadAttributeString('station_infos'), true);
         $program_infos = (array) @json_decode($this->ReadAttributeString('program_infos'), true);
@@ -5531,13 +5541,13 @@ class OpenSprinkler extends IPSModule
         return $logs;
     }
 
-    private function WriteLogs($logs)
+    private function WriteLogs($logs): bool
     {
         $this->SetMediaContent('LogData', json_encode($logs));
         return true;
     }
 
-    private function AddLog($log)
+    private function AddLog($log): bool
     {
         $old_logs = $this->ReadLogs();
         $n_old_logs = count($old_logs);
@@ -5898,7 +5908,7 @@ class OpenSprinkler extends IPSModule
         return $html;
     }
 
-    private function DecodeDuration($s)
+    private function DecodeDuration($s): int|float
     {
         $map = [
             [
@@ -5987,7 +5997,7 @@ class OpenSprinkler extends IPSModule
         return $duration;
     }
 
-    private function GetBackupPath()
+    private function GetBackupPath(): false|string
     {
         $path = $this->ReadPropertyString('backup_path');
         if ($path == '') {

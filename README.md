@@ -1,4 +1,4 @@
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.2+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -27,8 +27,10 @@ Ein als *RemoteController* betriebener *OpenSprinkler* wird auch unterstützt, h
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 8.0
+- Symcon ab Version 8.2
 - eingerichteter OpenSprinkler-Controller mit einer Firmware-Version 2.2.3 und später
+
+Hinweis: Die Statusvariablen werden ausschließlich vom Modul beschrieben; ein `SetValue()` aus eigenen Skripten auf diese Variablen ist nicht möglich (ab Version 2.0).
 
 ## 3. Installation
 
