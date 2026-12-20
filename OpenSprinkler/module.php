@@ -3228,6 +3228,10 @@ class OpenSprinkler extends IPSModuleStrict
         }
 
         $jdata = $this->DataFlowDecode($data);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'invalid data => skip', 0);
+            return '';
+        }
         $topic = isset($jdata['Topic']) ? $jdata['Topic'] : '';
         $_topic = explode('/', $topic);
         $topic_base = $_topic[0];
@@ -3719,6 +3723,10 @@ class OpenSprinkler extends IPSModuleStrict
         }
 
         $jdata = $this->DataFlowDecode($data);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'invalid data => skip', 0);
+            return '';
+        }
         $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskDebug($jdata), 0);
 
         return '';
