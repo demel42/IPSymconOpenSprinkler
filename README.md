@@ -119,9 +119,9 @@ Geheimnisse (Passwort-Hash in den Abrufen, Token und Passwörter der Controller-
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
-| Modul-Informationen, Ressourcenverbrauch | Experten-Bereich: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_: Angaben zum Modul bzw. zum Ressourcenverbrauch der Instanz (als Dialog) |
 
-Im Panel _Protokollierung und Debug_ lassen sich Geheimnisse (Token, Passwörter, Schlüssel), die im Debug normalerweise maskiert erscheinen, für eine einstellbare Zeit im Klartext anzeigen; der Experten-Bereich enthält Modul-Informationen und Ressourcenverbrauch.
+Im Panel _Protokollierung und Debug_ lassen sich Geheimnisse (Token, Passwörter, Schlüssel), die im Debug normalerweise maskiert erscheinen, für eine einstellbare Zeit im Klartext anzeigen; dort stehen auch die Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_. Das Passwort des Controllers ist im Formular verdeckt und mit _einblenden_ lesbar.
 
 ### Variablenprofile
 

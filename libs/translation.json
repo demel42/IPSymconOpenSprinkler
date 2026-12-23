@@ -1,10 +1,10 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile__": "OpenSprinkler.SensorState",
+			"__variableprofile: OpenSprinkler.SensorState__": "",
 			"triggered": "ausgelöst",
 
-			"__variableprofile__": "OpenSprinkler.StationState",
+			"__variableprofile: OpenSprinkler.StationState__": "",
 			"disabled": "deaktiviert",
 			"ready": "bereit",
 			"queued": "anstehend",
@@ -12,32 +12,32 @@
 			"closed": "geschlossen",
 			"opened": "geöffnet",
 
-			"__variableprofile__": "OpenSprinkler.ProgramState",
+			"__variableprofile: OpenSprinkler.ProgramState__": "",
 			"disabled": "deaktiviert",
 			"ready": "bereit",
 			"queued": "anstehend",
 			"running": "läuft",
 
-			"__variableprofile__": "OpenSprinkler.ProgramStart",
+			"__variableprofile: OpenSprinkler.ProgramStart__": "",
 			"with weather adjustment": "mit Wetteranpassung",
 			"without weather adjustment": "ohne Wetteranpassung",
 
-			"__variableprofile__": "OpenSprinkler.StopAllStations",
+			"__variableprofile: OpenSprinkler.StopAllStations__": "",
 			"Execute": "Ausführen",
 
-			"__variableprofile__": "OpenSprinkler.RainDelayAction",
+			"__variableprofile: OpenSprinkler.RainDelayAction__": "",
 			"Set": "Setzen",
 			"Clear": "Löschen",
 
-			"__variableprofile__": "OpenSprinkler.PauseQueueAction_<ObjectID>",
+			"__variableprofile: OpenSprinkler.PauseQueueAction_<ObjectID>__": "",
 			"Set": "Setzen",
 			"Clear": "Löschen",
 
-			"__variableprofile__": "OpenSprinkler.StationStartManually_<ObjectID>",
+			"__variableprofile: OpenSprinkler.StationStartManually_<ObjectID>__": "",
 			"Start": "Starten",
 			"Stop": "Stoppen",
 
-			"__variableprofile__": "OpenSprinkler.WeatherStatus",
+			"__variableprofile: OpenSprinkler.WeatherStatus__": "",
 			"Ok": "OK",
 			"Request not received": "Anfrage nicht erhalten",
 			"Cannot connect to weather server": "Verbindung zum Wetterserver nicht möglich",
@@ -65,7 +65,7 @@
 			"Adjustment option missing": "Anpassungsoption fehlt",
 			"Unexpected error": "Unerwarteter Fehler",
 
-			"__variableprofile__": "OpenSprinkler.RebootCause",
+			"__variableprofile: OpenSprinkler.RebootCause__": "",
 			"None": "Keine",
 			"Factory reset": "auf Werkseinstellungen zurückgesetzt",
 			"Triggered by buttons": "durch Taste ausgelöst",
@@ -80,19 +80,19 @@
 			"Power on": "Einschalten",
 			"Web request": "Web-Anfrage",
 
-			"__options__": "SensorType",
+			"__options: SensorType__": "",
 			"Rain sensor": "Regensensor",
 			"Flow sensor": "Durchflusssensor",
 			"Soil sensor": "Bodenfeuchtesensor",
 			"Program switch": "Programmschalter",
 			"Unknown sensor type": "Unbekannter Sensortyp",
 
-			"__options__": "SensorOption",
+			"__options: SensorOption__": "",
 			"normally open": "normalerweise offen",
 			"normally closed": "normalerweise geschlossen",
 			"Unknown sensor option": "Unbekannter Sensor-Option",
 
-			"__options__": "WeatherMethod",
+			"__options: WeatherMethod__": "",
 			"Manual operation": "Handbetrieb",
 			"Zimmermann": "Zimmermann",
 			"Auto rain delay": "automatische Regenverzögerung",
@@ -100,7 +100,7 @@
 			"Monthly": "Monatlich",
 			"Unknown weather method": "Unbekannte Wetter-Methode",
 
-			"__options__": "WeatherReason",
+			"__options: WeatherReason__": "",
 			"last update successful": "Letzte Aktualisierung erfolgreich",
 			"no update yet": "Noch keine Aktualisierung",
 			"no network connection": "Keine Netzwerkverbindung",
@@ -116,29 +116,29 @@
 			"Unknown weather reason": "Unbekannter Grund",
 			"Unknown weather status": "Unbekannter Wetter-Status",
 
-			"__options__": "ProgramDayRestriction",
+			"__options: ProgramDayRestriction__": "",
 			"none": "keine",
 			"odd": "ungerade",
 			"even": "gerade",
 			"Unknown program day restriction": "Unbekannte Programm-Tageseinschränkung",
 
-			"__options__": "ProgramScheduleType",
+			"__options: ProgramScheduleType__": "",
 			"weekday": "Wochentag",
 			"interval": "Intervall",
 			"Unknown program schedule type": "Unbekannte Programmart-Typ",
 
-			"__options__": "ProgramStarttimeType",
+			"__options: ProgramStarttimeType__": "",
 			"repeating": "wiederholt",
 			"fixed": "fest",
 			"Unknown program starttime type": "Unbekannte Programm-Startzeiten-Typ",
 
-			"__options__": "LogGroupBy",
+			"__options: LogGroupBy__": "",
 			"None": "Keine",
 			"Date": "Datum",
 			"Station ID": "Bewässerungskreis-ID",
 			"Station name": "Bewässerungskreis-Name",
 
-			"__options__": "LogDays",
+			"__options: LogDays__": "",
 			"today only": "nur heute",
 
 			"__status__": "",

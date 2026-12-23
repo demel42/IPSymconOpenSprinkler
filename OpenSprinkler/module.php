@@ -822,11 +822,7 @@ class OpenSprinkler extends IPSModuleStrict
                     'minimum' => 0,
                     'caption' => 'Port',
                 ],
-                [
-                    'type'    => 'PasswordTextBox',
-                    'name'    => 'password',
-                    'caption' => 'Password',
-                ],
+                $this->GetSecretFormItem('password', 'Password'),
                 [
                     'type'    => 'ValidationTextBox',
                     'name'    => 'mqtt_topic',
@@ -903,7 +899,7 @@ class OpenSprinkler extends IPSModuleStrict
                         ],
                     ],
                     'values'   => $station_list,
-                    'rowCount' => count($station_list) > 0 ? count($station_list) : 1,
+                    'rowCount' => $this->FormRowCount($station_list),
                     'add'      => false,
                     'delete'   => false,
                     'caption'  => 'Stations',
@@ -951,7 +947,7 @@ class OpenSprinkler extends IPSModuleStrict
                         ],
                     ],
                     'values'   => $sensor_list,
-                    'rowCount' => count($sensor_list) > 0 ? count($sensor_list) : 1,
+                    'rowCount' => $this->FormRowCount($sensor_list),
                     'add'      => false,
                     'delete'   => false,
                     'caption'  => 'Sensors',
@@ -995,7 +991,7 @@ class OpenSprinkler extends IPSModuleStrict
                         ],
                     ],
                     'values'   => $program_list,
-                    'rowCount' => count($program_list) > 0 ? count($program_list) : 1,
+                    'rowCount' => $this->FormRowCount($program_list),
                     'add'      => false,
                     'delete'   => false,
                     'caption'  => 'Programs',
@@ -1545,7 +1541,6 @@ class OpenSprinkler extends IPSModuleStrict
                     'confirm' => 'This adjusts the first part von the variable name acording to the retrived configuration',
                     'onClick' => 'IPS_RequestAction($id, "AdjustVariablenames", "");',
                 ],
-                $this->GetInformationFormItem(),
             ],
         ];
 
@@ -3085,7 +3080,7 @@ class OpenSprinkler extends IPSModuleStrict
         if ($station_list != (array) @json_decode($this->ReadPropertyString('station_list'), true)) {
             $this->SendDebug(__FUNCTION__, 'update station_list=' . $this->MaskDebug($station_list), 0);
             $this->UpdateFormField('station_list', 'values', json_encode($station_list));
-            $this->UpdateFormField('station_list', 'rowCount', count($station_list) > 0 ? count($station_list) : 1);
+            $this->UpdateFormField('station_list', 'rowCount', $this->FormRowCount($station_list));
         } else {
             $this->SendDebug(__FUNCTION__, 'unchanges station_list=' . $this->MaskDebug($station_list), 0);
         }
@@ -3143,7 +3138,7 @@ class OpenSprinkler extends IPSModuleStrict
             if ($sensor_list != (array) @json_decode($this->ReadPropertyString('sensor_list'), true)) {
                 $this->SendDebug(__FUNCTION__, 'update sensor_list=' . $this->MaskDebug($sensor_list), 0);
                 $this->UpdateFormField('sensor_list', 'values', json_encode($sensor_list));
-                $this->UpdateFormField('sensor_list', 'rowCount', count($sensor_list) > 0 ? count($sensor_list) : 1);
+                $this->UpdateFormField('sensor_list', 'rowCount', $this->FormRowCount($sensor_list));
             } else {
                 $this->SendDebug(__FUNCTION__, 'unchanges sensor_list=' . $this->MaskDebug($sensor_list), 0);
             }
@@ -3196,7 +3191,7 @@ class OpenSprinkler extends IPSModuleStrict
             if ($program_list != (array) @json_decode($this->ReadPropertyString('program_list'), true)) {
                 $this->SendDebug(__FUNCTION__, 'update program_list=' . $this->MaskDebug($program_list), 0);
                 $this->UpdateFormField('program_list', 'values', json_encode($program_list));
-                $this->UpdateFormField('program_list', 'rowCount', count($program_list) > 0 ? count($program_list) : 1);
+                $this->UpdateFormField('program_list', 'rowCount', $this->FormRowCount($program_list));
             } else {
                 $this->SendDebug(__FUNCTION__, 'unchanged program_list=' . $this->MaskDebug($program_list), 0);
             }
@@ -4151,9 +4146,6 @@ class OpenSprinkler extends IPSModuleStrict
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curl_info = curl_getinfo($ch);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
