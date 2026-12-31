@@ -93,13 +93,13 @@ class OpenSprinkler extends IPSModuleStrict
         $this->RegisterPropertyBoolean('duration_parts_separate_vars', false);
 
         $this->RegisterPropertyBoolean('with_summary', false);
-        $this->RegisterPropertyInteger('summary_scriptID', 0);
+        $this->RegisterPropertyInteger('summary_scriptID', OBJECTID_INVALID);
 
         $this->RegisterPropertyInteger('log_max_age', 90);
 
-        $this->RegisterPropertyInteger('notification_scriptID', 1);
+        $this->RegisterPropertyInteger('notification_scriptID', OBJECTID_INVALID);
 
-        $this->RegisterPropertyInteger('WaterMeterID', 0);
+        $this->RegisterPropertyInteger('WaterMeterID', OBJECTID_INVALID);
         $this->RegisterPropertyFloat('WaterMeterFactor', 1);
 
         $this->RegisterPropertyString('backup_path', '');
@@ -1042,7 +1042,7 @@ class OpenSprinkler extends IPSModuleStrict
                     'columns' => [
                         [
                             'name' => 'varID',
-                            'add'  => 0,
+                            'add'  => OBJECTID_INVALID,
                             'edit' => [
                                 'type' => 'SelectVariable',
                             ],
@@ -1091,7 +1091,7 @@ class OpenSprinkler extends IPSModuleStrict
                         ],
                         [
                             'name' => 'varID',
-                            'add'  => 0,
+                            'add'  => OBJECTID_INVALID,
                             'edit' => [
                                 'type' => 'SelectVariable',
                             ],
@@ -1482,8 +1482,6 @@ class OpenSprinkler extends IPSModuleStrict
             ],
             'caption' => 'Optional external water meter'
         ];
-
-        $this->MaintainReferences();
 
         $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
 
@@ -3620,6 +3618,10 @@ class OpenSprinkler extends IPSModuleStrict
                         }
                         if ($variable['sensor_no'] == $nr) {
                             $varID = $variable['varID'];
+                            if (IPS_VariableExists($varID) == false) {
+                                $this->SendDebug(__FUNCTION__, 'analogsensor ' . $name . ': nr=' . $nr . ', variable ' . $varID . ' is missing', 0);
+                                break;
+                            }
                             SetValue($varID, $value);
                             $this->SendDebug(__FUNCTION__, 'analogsensor ' . $name . ': nr=' . $nr . ', var=' . $varID . '(' . IPS_GetName($varID) . '), value=' . $value . ', tstamp=' . ($ts ? date('d.m.y H:i:s', $ts) : '-'), 0);
                             break;

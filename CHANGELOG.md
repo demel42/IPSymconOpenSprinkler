@@ -1,5 +1,14 @@
 # Versions-Historie
 
+- 2.0.2 @ 31.12.2026 18:27
+  - Fix: Referenzen (Skripte, Wasserzähler, Variablen der Listen) gingen beim Öffnen der Konfiguration verloren
+  - Fix: Sensorwerte werden nur in vorhandene Variablen geschrieben
+  - interne Änderungen
+    - Vorgaben für Objekt-Auswahlfelder `OBJECTID_INVALID` statt `0`
+  - update submodule CommonStubs
+    - Konstanten `OBJECTID_INVALID`/`OBJECTID_MIN`/`OBJECTID_MAX`, Stand der Umstellung in `Migrate()`
+    - Übersetzung: Schaltfläche „Update abschließen“
+
 - 2.0.1 @ 23.12.2026 15:43
   - Neu: Passwort im Formular verdeckt, mit _einblenden_ lesbar
   - Änderung: Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ nur noch im Panel „Protokollierung und Debug“
