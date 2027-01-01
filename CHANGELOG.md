@@ -1,5 +1,10 @@
 # Versions-Historie
 
+- 2.0.3 @ 01.01.2027 13:36
+  - update submodule CommonStubs
+    - nur noch IPSModuleStrict
+    - Fix: Maskierung in Debug-Ausgaben
+
 - 2.0.2 @ 31.12.2026 18:27
   - Fix: Referenzen (Skripte, Wasserzähler, Variablen der Listen) gingen beim Öffnen der Konfiguration verloren
   - Fix: Sensorwerte werden nur in vorhandene Variablen geschrieben
